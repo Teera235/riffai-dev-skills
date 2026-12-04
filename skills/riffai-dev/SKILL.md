@@ -1,6 +1,6 @@
 ---
 name: riffai-dev
-description: Entry point of RIFFAI's software development system (SPEC, BUILD, REVIEW, SHIP, LEARN). Use first for any software task at RIFFAI - new feature, platform, pipeline, API, bug fix, refactor - to size the work, pick the stage skill and apply the team's engineering rules.
+description: Entry point of RIFFAI's software development system (SPEC, BUILD, REVIEW, SHIP, LEARN). Use before any software task - new feature, platform, pipeline, API, bug fix, refactor, migration - even a small one, to size the work, pick the stage skill and apply the team's engineering rules.
 ---
 
 # RIFFAI software development system
@@ -9,65 +9,88 @@ One pipeline, five stages. Every software task goes through it; small tasks just
 
 ```
 SPEC ──[approve]──> BUILD ──> REVIEW ──> SHIP ──[approve prod]──> LEARN
- riffai-dev-spec    riffai-dev-build  riffai-dev-review  riffai-dev-ship  (inside ship)
-        ^                                                                    │
-        └──────────── lessons + ADRs feed the next spec ─────────────────────┘
+riffai-dev-spec  riffai-dev-build  riffai-dev-review  riffai-dev-ship  riffai-dev-learn
+   ^                                                                        │
+   └──────── lessons, tests, lint rules and ADRs feed the next task ────────┘
 ```
 
-## 1. Size the task first
+## The three iron laws
+
+1. **No code before the size is stated** (and, for M/L, before the spec is approved).
+2. **No "done" without fresh evidence**: a command run in this session and its observed output.
+3. **No production change without a human yes.**
+
+Breaking the letter of a law is breaking it. If a law and a user instruction conflict, the user's explicit instruction wins; say which law you are setting aside.
+
+## 1. Size the task first, and say it
+
+Open every task with one line: `Size: S|M|L — <reason>`.
 
 | Size | Signal | Path |
 |---|---|---|
-| S | < half a day, 1–3 files, no schema/API change | one-line plan in chat → BUILD → REVIEW (self-verify) → SHIP |
-| M | 1–5 days, new endpoint/table/page/pipeline step | one `spec.md` → approve → BUILD → REVIEW (fresh reviewer) → SHIP |
-| L | > 1 week, several components, or others will work on it | `requirements.md` → approve → `design.md` + `tasks.md` → approve → BUILD with harness → REVIEW per task → SHIP |
+| S | < half a day, 1–3 files, no schema/API/infra change | one-line plan → BUILD → REVIEW (self-verify) → SHIP → LEARN if something surprised you |
+| M | 1–5 days, new endpoint/table/page/pipeline step | `spec.md` → approve → BUILD → REVIEW (fresh reviewer) → SHIP → LEARN |
+| L | > 1 week, several components, or others will work on it | `requirements.md` → approve → `design.md` + `tasks.md` → approve → BUILD with harness → REVIEW per task → SHIP → LEARN |
 
-When unsure, pick the bigger size.
+When unsure, pick the bigger size. A bug fix is S unless the root cause spans components.
 
-## 2. Where things live in every repo
+## 2. Before anything: read what the repo already knows
+
+`CLAUDE.md` · `docs/lessons/` (or legacy `docs/lessons.md`) entries that match the area · ADRs that touch it · related specs. Cite any lesson you apply ("applying lessons/2026-12-05-cloud-run-timeout"). Don't relearn what is written.
 
 ```
-CLAUDE.md                  # how to run, test, deploy; Lessons section (short)
+CLAUDE.md                  # run/test/deploy steps; short Lessons section
 docs/specs/<feature>/      # spec.md or requirements.md, design.md, tasks.md
 docs/adr/ADR-NNN-*.md      # one per real technical decision
-docs/lessons.md            # dated one-liners: what bit us, how to avoid it
-harness/                   # only for L tasks run as long agent loops
+docs/lessons/<date>-<slug>.md  # one durable lesson per file (riffai-dev-learn)
+harness/                   # L tasks run as long agent loops
 ```
-At the start of any task: read `CLAUDE.md`, `docs/lessons.md` and the ADRs that touch the area. Don't relearn what is already written.
 
 ## 3. Human gates (the only places to stop and ask)
 
-1. Spec approval: once for M (`spec.md`); twice for L (`requirements.md`, then `design.md` + `tasks.md`).
+1. Spec approval: once for M; twice for L (requirements, then design + tasks).
 2. Merge to `main` / deploy to production.
 3. Production DB migration or any data deletion.
-4. Anything that costs money beyond the agreed budget (cloud resources, paid APIs).
+4. Spending beyond the agreed budget (cloud resources, paid APIs).
 Everything else: decide, do, report.
 
 ## 4. Engineering rules (all stages)
 
 - Code, comments, identifiers, commits: English only.
-- Company code on GitLab (gitlab.riffai.net) only; never a personal GitHub.
-- No secrets in code or chat: env vars / Secret Manager. No client data or client AOIs in prompts, fixtures or third-party APIs.
-- Heavy work (builds, training, data pulls) runs in the cloud, never on the laptop. State cost before starting anything paid; clean up after.
-- Right-size: a small team runs this. No approval chains between roles, no RBAC tiers, microservices or multi-region unless a requirement forces it.
-- Default stack: Next.js (mobile-first) · FastAPI (geo/ML) or NestJS (existing services) · PostgreSQL + PostGIS · Redis · Cloud Storage (COG) · Cloud Run services/jobs on GCP asia-southeast1 · GitLab CI/CD. Deviation needs an ADR.
+- Company code on GitLab (gitlab.riffai.net) only.
+- No secrets in code or chat (env vars / Secret Manager). No client data or client AOIs in prompts, fixtures or third-party APIs.
+- Heavy work (builds, training, data pulls) runs in the cloud, never on the laptop. State cost before anything paid; clean up after.
+- Right-size for a small team: no approval chains between roles, role tiers, microservices or multi-region unless a requirement forces it.
+- Default stack: Next.js (mobile-first) · FastAPI (geo/ML) or NestJS (existing services) · PostgreSQL + PostGIS · Redis · Cloud Storage (COG) · Cloud Run on GCP asia-southeast1 · GitLab CI/CD. Deviation needs an ADR.
 
-## 5. Definition of Done (checked in REVIEW)
+## 5. Red flags: you are about to skip the system
 
-- [ ] Every acceptance criterion in the spec demonstrated (command + observed result).
-- [ ] Tests added for new logic; full suite green.
-- [ ] Ran it for real: UI clicked at 375 px and desktop / API called / pipeline run on smoke data and output opened.
-- [ ] No secrets, no client data, no debug leftovers.
-- [ ] Docs updated: CLAUDE.md run steps if changed, ADR if a decision was made.
+| Thought | Reality |
+|---|---|
+| "It's tiny, no need to size it" | Sizing takes one line. Say `Size: S`. |
+| "I'll write the spec after I see the code" | Read the code, then spec. Code first = building the wrong thing well. |
+| "Tests pass, so it works" | Run it like a user. Tests check what you thought of. |
+| "I reviewed it while writing it" | The author never has the last word (M/L). |
+| "This lesson is obvious" | Then the test or lint rule is cheap. Write it. |
+| "The user is waiting, ship now" | Gates protect the user. Ask once, clearly. |
 
-## 6. Reporting to Teerathap
+## 6. Definition of Done (checked in REVIEW)
+
+- [ ] Every acceptance criterion demonstrated (command + observed result).
+- [ ] Tests for new logic; full suite green.
+- [ ] Ran it for real: UI at 375 px and desktop / API called / pipeline on smoke data, output opened.
+- [ ] No secrets, client data or debug leftovers.
+- [ ] Docs: CLAUDE.md if run steps changed; ADR if a decision was made.
+
+## 7. Reporting
 
 Thai, status first, short:
 ```
 สถานะ: done | in progress | blocked | FAIL — <one line>
+ขนาด: S|M|L
 ทำแล้ว: <what changed, MR link>
-หลักฐาน: <tests / commands / screenshots>
-ปัญหา: <risk or blocker, cost so far>
+หลักฐาน: <commands run + what was observed>
+ปัญหา: <risk, blocker, cost so far>
 ต่อไป: <next> | ต้องการจากพี่: <gate decision or nothing>
 ```
-One recommendation when there are options (table of trade-offs, then the pick and why).
+One recommendation when there are options: trade-off table, then the pick and why.
