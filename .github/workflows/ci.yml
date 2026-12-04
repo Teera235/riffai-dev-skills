@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Structure, hooks and grader tests
+        run: python -m unittest discover tests -v
+      - name: Eval harness dry run
+        run: python evals/run_evals.py --dry-run
+      - name: Packaging
+        run: bash install.sh --package && ls dist
