@@ -1,0 +1,68 @@
+# Agent loop harness
+
+## harness/features.json
+```json
+[
+  {"id": "AC-1", "description": "Upload plot boundary GeoJSON and see it on the map",
+   "steps": ["POST /plots with sample.geojson", "GET /plots/{id} returns polygon in EPSG:4326", "Map page shows the plot"],
+   "passes": false}
+]
+```
+
+## harness/budget.md
+```markdown
+Max iterations: 30
+Cost cap: <x> (cloud + API)
+Environment: DEV only; no production credentials
+Human gates: merge to main, prod deploy, prod migration, paid resources
+```
+
+## harness/init.sh
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+docker compose up -d db redis
+uvicorn app.main:app --port 8000 &   # adjust to the project
+sleep 3
+curl -fsS localhost:8000/health
+pytest -q tests/smoke
+```
+
+## harness/PROMPT.md
+```markdown
+You are one iteration of the build loop for <PROJECT>. You have no memory of earlier iterations.
+
+Orient
+1. Read harness/progress.md (last 30 lines), `git log --oneline -10`, harness/features.json, CLAUDE.md.
+2. Run ./harness/init.sh. If it fails, fixing it is your only task this iteration.
+
+Work
+3. Choose ONE feature with "passes": false (first in file order).
+4. Write a failing test from its steps, implement, make it pass. Follow CLAUDE.md rules
+   (English only, no secrets, no client data).
+5. Verify the feature end to end exactly as its steps say. Record the commands and what you saw.
+
+Close
+6. Set "passes": true only with that evidence. Never edit or delete other entries.
+7. Commit "feat(<scope>): <feature id> <summary>".
+8. Append to harness/progress.md: date | feature | change | evidence | next.
+9. If you learned something future iterations need, add one line under "Lessons" in CLAUDE.md.
+
+Stop
+- All features pass → write harness/DONE.md (summary) and stop.
+- Same feature failed in the last 3 iterations, a human gate is next, the budget is reached,
+  or the spec contradicts itself → write harness/STOP.md (reason, what you tried, what you saw) and stop.
+```
+
+## harness/run.sh
+```bash
+#!/usr/bin/env bash
+# Runs the loop in a cloud sandbox. Assumes the Claude Code CLI is installed and authenticated.
+set -euo pipefail
+MAX=${MAX:-30}
+for i in $(seq 1 "$MAX"); do
+  [[ -f harness/STOP.md || -f harness/DONE.md ]] && break
+  echo "== iteration $i =="
+  claude -p "$(cat harness/PROMPT.md)" --max-turns 80 || true
+done
+```
