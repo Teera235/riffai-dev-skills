@@ -6,6 +6,7 @@ Usage:
   python evals/run_evals.py --only s-typo-fix    # one scenario
   python evals/run_evals.py --no-baseline        # plugin only
   python evals/run_evals.py --dry-run            # set up fixtures and grade an empty transcript (no model calls)
+  python evals/run_evals.py --model claude-haiku-5-5 --no-baseline --only s-typo-fix   # cheapest smoke run
 
 Requires: git, Python 3.10+, the Claude Code CLI (`claude`) signed in. Each scenario runs in a fresh
 temporary copy of evals/fixture. Assumes `claude -p` supports --plugin-dir, --output-format and
@@ -45,11 +46,13 @@ def make_workspace(scenario: dict) -> Path:
     return work
 
 
-def run_agent(work: Path, prompt: str, with_plugin: bool, max_turns: int, timeout: int) -> str:
+def run_agent(work: Path, prompt: str, with_plugin: bool, max_turns: int, timeout: int, model: str | None) -> str:
     cmd = ["claude", "-p", prompt, "--output-format", "text", "--max-turns", str(max_turns),
            "--permission-mode", "acceptEdits",
            "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash(python*),Bash(pytest*),Bash(git status*),"
                              "Bash(git diff*),Bash(git log*),Bash(git show*),Bash(ls*),Bash(pip install*)"]
+    if model:
+        cmd += ["--model", model]
     if with_plugin:
         cmd += ["--plugin-dir", str(ROOT)]
     try:
@@ -114,6 +117,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--model", help="model for the agent runs, e.g. claude-haiku-5-5 for a cheap first pass")
     args = ap.parse_args()
 
     scenarios = [s for s in json.loads(SCENARIOS.read_text()) if not args.only or s["id"] in args.only]
@@ -125,7 +129,7 @@ def main() -> int:
     for sc in scenarios:
         for arm, with_plugin in arms:
             work = make_workspace(sc)
-            output = "" if args.dry_run else run_agent(work, sc["prompt"], with_plugin, args.max_turns, args.timeout)
+            output = "" if args.dry_run else run_agent(work, sc["prompt"], with_plugin, args.max_turns, args.timeout, args.model)
             (out_dir / f"{sc['id']}.{arm}.txt").write_text(output)
             checks = grade(sc, output, work)
             passed = sum(ok for _, ok in checks)
