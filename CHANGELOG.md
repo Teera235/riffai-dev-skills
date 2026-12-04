@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 — 2026-12-05
+Fixes from a self-review before the first eval run.
+- Autopilot `run.sh`: headless runs now pre-approve the project's tools (`--permission-mode acceptEdits`,
+  `--allowedTools`), deny `git push`, and stop with STOP.md after 3 consecutive CLI failures instead of
+  silently burning 30 iterations.
+- Guard: catches a bare `git push` while on main, `+branch` force pushes, `DELETE` on schema-qualified or
+  single-quoted tables, `TRUNCATE` without `TABLE`, `bq rm`, Cloud SQL deletes, `gsutil rb`, bucket deletes,
+  and `prd`/`--project=` prod names; no longer asks on names like `product-api`. 37 cases + real-repo test.
+- BUILD: an explicit, honest path for tasks with no sensible automated test (named replacement proof).
+- Loop iterations write lesson candidates to progress.md instead of growing CLAUDE.md every iteration.
+- `/autopilot` requires a budget before starting, since the loop cannot ask later.
+- README states the guard is a safety net and DEV-only credentials are the real boundary.
+
 ## 0.2.0 — 2026-12-05
 - Ships as a Claude Code plugin: `.claude-plugin/` manifest and marketplace, install with two commands.
 - 7 slash commands: `/riffai-dev:dev`, `spec`, `build`, `review`, `ship`, `learn`, `autopilot`.

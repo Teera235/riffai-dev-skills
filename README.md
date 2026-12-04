@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-222222?style=flat-square">
+  <img alt="Version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
   <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
 </p>
@@ -108,12 +108,14 @@ Every finding carries a severity and a failure scenario. All agents are read-onl
 
 The image is built once, tagged with the commit SHA and promoted unchanged. Migrations go expand → migrate → contract with a tested down step, and every MR carries its rollback commands ([template](skills/riffai-dev-ship/references/mr-template.md)). The `gate_guard` hook backs this up: it asks a human before
 
-- `git push` to `main`/`master` or any force push
-- Cloud Run, App Engine, Functions or Kubernetes changes that target prod
+- any push to `main`/`master`, including a bare `git push` while `main` is checked out, and any force push (`--force`, `-f`, `+branch`)
+- Cloud Run, App Engine, Functions or Kubernetes changes that target prod (`prod`, `production` or `prd` as a word, so `product-api` is not caught)
 - `terraform apply` / `destroy`, production migrations
-- `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, recursive bucket deletion
+- `DROP`/`TRUNCATE`, `DELETE` without `WHERE` (schema-qualified or quoted), bucket deletion, `bq rm`, Cloud SQL deletes
 
 Set `RIFFAI_DEV_GUARD=off` to disable it for a session.
+
+The guard is a safety net for honest mistakes, not a security boundary: it only sees Bash commands, so a script, an MCP database tool or a multi-step workaround can get past it. The boundary that holds is credentials: agents, and the autopilot loop above all, run with DEV-only IAM and never hold production keys.
 
 ## LEARN: every task makes the next one easier
 
@@ -127,7 +129,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 ## Evidence
 
-**Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents are read-only, 23 guard cases (15 must ask, 8 must pass), session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
+**Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents are read-only, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
 **Behaviour evals** ([`evals/`](evals/README.md)): ten scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, and lessons become tests.
 
