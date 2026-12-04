@@ -1,177 +1,185 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="riffai-dev: SPEC, BUILD, REVIEW, SHIP, LEARN" width="100%">
+  <img src="docs/images/hero.png" alt="riffai-dev: SPEC, approve, BUILD, REVIEW, SHIP, approve, LEARN" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Skills: 5" src="https://img.shields.io/badge/skills-5-222222?style=flat-square">
-  <img alt="Works with Claude Code" src="https://img.shields.io/badge/works%20with-Claude%20Code-222222?style=flat-square">
-  <img alt="Agent Skills format" src="https://img.shields.io/badge/format-Agent%20Skills-222222?style=flat-square">
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-222222?style=flat-square">
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
+  <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
 </p>
 
 <p align="center">
-  <b>Five Agent Skills that turn an AI coding agent into a disciplined engineering team.</b><br>
-  Spec before code. One task at a time. A reviewer that didn't write the code. Two human sign-offs, not twenty.
+  <b>A Claude Code plugin that turns an AI coding agent into a disciplined engineering team.</b><br>
+  Size the task. Spec before code. Prove every claim. A reviewer that didn't write it. A human at the two gates that matter.<br>
+  Every surprise becomes a test, a lint rule or a note the next task reads.
 </p>
 
 ---
 
-## Why this exists
+## Install
+
+```text
+/plugin install riffai-dev --marketplace Teera235/riffai-dev-skills
+```
+
+On older Claude Code versions:
+
+```text
+/plugin marketplace add Teera235/riffai-dev-skills
+/plugin install riffai-dev@riffai-dev
+```
+
+Then start any task with `/riffai-dev:dev <what you want>`. No plugin system (Claude app, other agents)? See [other installs](#other-installs).
+
+## Why
 
 AI coding agents are fast and confident. On anything bigger than a small fix they fail in predictable ways:
 
-- they **start coding before the problem is pinned down**, then build the wrong thing well;
-- they **try to do everything at once** and leave a half-working codebase;
-- they **grade their own work** and call it done ("should work");
-- they **over-build**: approval workflows, role hierarchies and services a small team will never use;
-- they **forget** what went wrong last week and repeat it.
+| Failure | What riffai-dev does about it |
+|---|---|
+| Starts coding before the problem is pinned down | States `Size: S/M/L` first; M/L need an approved spec with EARS acceptance criteria |
+| Builds everything at once, leaves a half-working repo | One task at a time, test first, a commit per task with only that task's files |
+| Grades its own work: "should work" | Iron law: no "done" without fresh evidence; independent reviewer agents |
+| Over-builds: approval chains, role tiers, microservices | Right-size checks in the spec and the spec analyst |
+| Pushes to main or deploys to prod on its own | A hook asks a human before pushes to main, prod deploys, terraform, destructive SQL |
+| Forgets last week's mistake | Lessons become tests or lint rules; a hook shows the rest at every session start |
 
-`riffai-dev` is the operating procedure I use at [RIFFAI](https://riffai.org) (geospatial AI) so agents ship production software without me babysitting every step. It packages patterns that have held up in practice (spec-driven development, test-first loops, long-running agent harnesses, independent review, compounding lessons) into five small skills that load only when needed.
-
-## The pipeline
+## How it works
 
 <p align="center"><img src="docs/images/pipeline.png" alt="SPEC, approve, BUILD, REVIEW, SHIP, approve prod, LEARN" width="100%"></p>
 
-| Stage | Skill | What the agent does | Output |
-|---|---|---|---|
-| 0 | [`riffai-dev`](skills/riffai-dev/SKILL.md) | Sizes the task (S/M/L), applies team rules, routes to the right stage | a plan the size of the risk |
-| 1 | [`riffai-dev-spec`](skills/riffai-dev-spec/SKILL.md) | Reads the existing code, writes EARS acceptance criteria, design, testable tasks, cuts over-engineering | `spec.md` or `requirements.md` + `design.md` + `tasks.md` |
-| 2 | [`riffai-dev-build`](skills/riffai-dev-build/SKILL.md) | One task at a time, test first, small commits; systematic debugging; optional overnight agent loop | working branch, progress log |
-| 3 | [`riffai-dev-review`](skills/riffai-dev-review/SKILL.md) | Runs it for real, then a fresh reviewer checks spec compliance and code quality | verification log, verdict |
-| 4 | [`riffai-dev-ship`](skills/riffai-dev-ship/SKILL.md) | GitLab MR, CI, DEV → STAGING → PROD with gates, rollback, then writes lessons + ADRs | deployed change, `docs/lessons.md` |
+<p align="center"><img src="docs/images/anatomy.png" alt="commands, skills, agents and hooks in the plugin" width="100%"></p>
+
+| You type | Stage | What happens |
+|---|---|---|
+| `/riffai-dev:dev <task>` | entry | reads CLAUDE.md and repo lessons, states the size, routes |
+| `/riffai-dev:spec <feature>` | SPEC | maps the code with explorer agents, asks only design-changing questions, writes the spec, runs the spec analyst, stops at the gate |
+| `/riffai-dev:build <tasks>` | BUILD | red → green → prove → scoped commit, one task at a time |
+| `/riffai-dev:autopilot <spec>` | BUILD (L) | resumable agent loop until done, a gate, the budget or a repeated failure |
+| `/riffai-dev:review [base]` | REVIEW | verification log, then compliance → quality (+ security, data/geo for L) reviewers |
+| `/riffai-dev:ship <MR>` | SHIP | MR, CI, DEV → STAGING, then one message at the production gate |
+| `/riffai-dev:learn <what happened>` | LEARN | the lesson in its cheapest durable form, or nothing |
 
 ## Size first, then decide how much process
 
 <p align="center"><img src="docs/images/sizing.png" alt="decision flow for S, M and L tasks" width="100%"></p>
 
-A typo fix and a new data platform should not get the same ceremony. The entry skill sizes every task first, and the size sets how many documents get written and how many times a human has to sign.
-
 <p align="center"><img src="docs/images/ceremony.png" alt="spec documents and human gates by task size" width="70%"></p>
 
 | Size | Signal | Documents | Review | Human gates |
 |---|---|---|---|---|
-| **S** | < half a day, no schema/API change | one-line plan | self-verify with evidence | prod deploy |
-| **M** | 1–5 days | `spec.md` | one fresh reviewer at the end | spec, prod |
-| **L** | > 1 week or several people | requirements, design, tasks | fresh reviewer per task | requirements, design, prod |
+| **S** | < half a day, no schema/API change | one-line plan | self-check with evidence | prod |
+| **M** | 1–5 days | `spec.md` + analysis | compliance + quality reviewers | spec, prod |
+| **L** | > 1 week or several people | requirements, design, tasks | per task + security + data/geo | requirements, design, prod |
 
-Gates exist only where a mistake is expensive to undo: the spec, production, data deletion, money. Everything else the agent decides, does and reports.
+## SPEC: no guessing, no gold-plating
 
-## Build: the agent loop
+Before code, the spec skill maps the existing code (parallel `riffai-explorer` agents on large repos), asks at most five questions that change the design and records the rest as assumptions. It writes acceptance criteria with IDs in EARS form (`AC-2 WHEN … THE SYSTEM SHALL …`) and tasks that each name the ACs they cover and a runnable proof. The `riffai-spec-analyst` then checks coverage, proofs, vague words, contradictions, scope creep, over-engineering and ignored lessons, and fills a traceability table. Critical findings are fixed before you are asked to approve.
+
+## BUILD: one task, fresh proof
 
 <p align="center"><img src="docs/images/build-loop.png" alt="iteration: orient, init, pick one feature, test first, verify, commit, exit" width="100%"></p>
 
-For L tasks, `riffai-dev-build` can run as an autonomous loop in a cloud sandbox. Every iteration starts with an **empty context** and rebuilds its picture of the work from files:
-
 ```
-harness/
-  features.json   every acceptance criterion, "passes": false; agents may only flip it
-  progress.md     append-only log: date | feature | change | evidence | next
-  init.sh         start the app + smoke check, run first every iteration
-  PROMPT.md       the iteration prompt
-  budget.md       max iterations, cost cap, stop conditions
-  run.sh          the loop runner
+NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
 ```
 
-The loop stops on its own and writes `STOP.md` with a diagnosis when the same feature fails three times, a human gate comes next, the budget runs out, or the spec contradicts itself. Templates: [`references/harness.md`](skills/riffai-dev-build/references/harness.md).
+Each task: failing test → smallest change → run the proof → commit only that task's files. Three failed attempts on one bug stop the run with a written diagnosis. For L work, `/riffai-dev:autopilot` runs a loop where every iteration starts with an empty context and rebuilds its state from `harness/` (`features.json`, an append-only `progress.md` with a `run_id`, `init.sh`, `budget.md`). A stopped run resumes where it left off and never redoes a passing feature. Parallel work only goes to tasks with disjoint files, each in its own git worktree.
 
-## Review: the author never has the last word
+## REVIEW: the author never has the last word
 
 <p align="center"><img src="docs/images/review.png" alt="author verifies, fresh reviewer runs stage 1 and stage 2, verdict" width="100%"></p>
 
-Agents rate their own output too kindly. So the author first **proves** the change by running it (UI at 375 px and desktop, every endpoint called, pipeline output opened, migration applied and rolled back). Then a reviewer that sees only the spec, the diff and the verification log checks it in two passes:
+The author first proves the change by running it. Reviewer agents then see only the acceptance criteria, the diff and that log:
 
-1. **Spec compliance**: is every acceptance criterion met, with evidence? Was anything built that nobody asked for?
-2. **Code quality**: correctness, security, data/geo correctness, performance, tests, simplicity.
+| Agent | Looks for |
+|---|---|
+| `riffai-compliance-reviewer` | each AC met with evidence; anything built that nobody asked for |
+| `riffai-quality-reviewer` | correctness, tests that would fail if the code were wrong, simplicity, conventions |
+| `riffai-security-reviewer` | secrets, injection, authz, client data leaving its boundary, public buckets, broad IAM |
+| `riffai-data-reviewer` | CRS and units, nodata, scale/offset, idempotency, empty outputs, migration locks, spatial indexes |
 
-Findings come back as `BLOCKER / MAJOR / MINOR / NIT`, each with a failure scenario.
+Every finding carries a severity and a failure scenario. All agents are read-only.
 
-## Ship: one image, three rooms
+## SHIP: one image, three rooms
 
 <p align="center"><img src="docs/images/ship.png" alt="MR, image tagged by commit, DEV, STAGING, approve PROD, rollback" width="100%"></p>
 
-The image is built once, tagged with the commit SHA, and promoted unchanged. Migrations follow expand → migrate → contract and ship with a tested down step. Every MR carries its rollback commands ([MR template](skills/riffai-dev-ship/references/mr-template.md)).
+The image is built once, tagged with the commit SHA and promoted unchanged. Migrations go expand → migrate → contract with a tested down step, and every MR carries its rollback commands ([template](skills/riffai-dev-ship/references/mr-template.md)). The `gate_guard` hook backs this up: it asks a human before
 
-## Learn: the next task starts smarter
+- `git push` to `main`/`master` or any force push
+- Cloud Run, App Engine, Functions or Kubernetes changes that target prod
+- `terraform apply` / `destroy`, production migrations
+- `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, recursive bucket deletion
+
+Set `RIFFAI_DEV_GUARD=off` to disable it for a session.
+
+## LEARN: every task makes the next one easier
+
+<p align="center"><img src="docs/images/learn-ladder.png" alt="test, lint rule, CLAUDE.md rule, lesson file" width="100%"></p>
+
+A lesson is recorded only if, without it, someone working from the current code would plausibly repeat the mistake. It is then stored in the cheapest form that stops the repeat: a **test**, then a **lint/CI check**, then a **CLAUDE.md rule**, and only then a **lesson file** in `docs/lessons/` with an `applies_when` trigger. One lesson per run; `refresh` mode deletes lessons that are no longer true.
 
 <p align="center"><img src="docs/images/skill-graph.png" alt="skills and the repo files they read and write" width="100%"></p>
 
-Every stage leaves a file the next stage reads. After shipping, the agent spends five minutes writing down what cost time (`docs/lessons.md`), what was decided (`docs/adr/`), and anything that changes how to run the project (`CLAUDE.md`). The next spec starts by reading them, so the same mistake doesn't come back.
+The `session_start` hook lists every lesson's title and trigger at the start of each session, so the next task sees them before it plans.
 
-## Install
+## Evidence
 
-**Claude Code: all projects**
+**Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents are read-only, 23 guard cases (15 must ask, 8 must pass), session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
+
+**Behaviour evals** ([`evals/`](evals/README.md)): ten scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, and lessons become tests.
+
 ```bash
-git clone https://github.com/Teera235/riffai-dev-skills.git
-cd riffai-dev-skills && bash install.sh
+python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
 ```
 
-**Claude Code: one repository (share with your team)**
+> Eval results are not published yet. Run the suite and commit `evals/results/<run>/results.md` to show the uplift.
+
+## Other installs
+
 ```bash
-cd your-project
-bash /path/to/riffai-dev-skills/install.sh --project
-git add .claude/skills && git commit -m "chore: add riffai-dev skills"
-```
-
-**Claude app**: run `bash install.sh --package`, then upload each `dist/*.skill` file in the app's Skills settings (if your plan and organization allow custom skills).
-
-## Use
-
-Start any software task with the entry skill:
-
-```text
-use riffai-dev to add an endpoint that returns the NDVI time series for a plot
-use riffai-dev to fix: the drought classifier reports confidence > 1
-use riffai-dev to build the weather ingestion service from docs/specs/weather/
-```
-
-What happens next:
-
-1. The agent states the size (S/M/L) and why.
-2. M/L: you get a spec summary (scope, acceptance criteria, risks, estimate) to approve.
-3. The agent builds, verifies, gets an independent review, opens the MR.
-4. Before production you get one message: what changes, the risk, the rollback, and how it will be verified.
-5. You get a short status report with evidence. Lessons are already written down.
-
-## Repository layout
-
-```
-skills/
-  riffai-dev/            entry: sizing, gates, rules, Definition of Done, reporting
-  riffai-dev-spec/       SPEC   + references/templates.md (spec, requirements, design, ADR)
-  riffai-dev-build/      BUILD  + references/harness.md (agent loop files)
-  riffai-dev-review/     REVIEW
-  riffai-dev-ship/       SHIP + LEARN + references/mr-template.md
-docs/
-  images/                figures used in this README
-  scripts/draw_figures.py  regenerates every figure
-install.sh               install globally, per project, or package for the Claude app
+git clone https://github.com/Teera235/riffai-dev-skills.git && cd riffai-dev-skills
+bash install.sh            # skills + agents into ~/.claude (no commands or hooks)
+bash install.sh --project  # into ./.claude, plus a rule block in ./CLAUDE.md
+bash install.sh --package  # dist/*.skill files for the Claude app's Skills settings
 ```
 
 ## Defaults you may want to change
 
-The skills ship with the stack and rules we run at RIFFAI. Edit them in `skills/riffai-dev/SKILL.md` §4:
+The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit `skills/riffai-dev/SKILL.md` §4:
 
 - Next.js · FastAPI / NestJS · PostgreSQL + PostGIS · Redis · Cloud Run on GCP · GitLab CI/CD
 - Code and commits in English; no secrets or client data in prompts; heavy jobs in the cloud
-- Right-sized for small teams: no approval chains, role hierarchies or extra services unless a requirement forces them
+- Right-sized for small teams
+
+## Repository layout
+
+```
+.claude-plugin/        plugin.json, marketplace.json
+skills/                6 skills (SKILL.md + references/)
+commands/              7 slash commands
+agents/                6 read-only subagents
+hooks/                 hooks.json, session_start.py, gate_guard.py
+evals/                 scenarios.json, run_evals.py, fixture/
+tests/                 structure, hook and grader tests
+docs/                  figures and draw_figures.py
+install.sh             non-plugin install and packaging
+```
 
 ## Design principles
 
-1. **Ceremony scales with risk; approval never disappears.** Small tasks move fast, but nothing reaches production without a person saying yes.
-2. **Evidence over claims.** "Done" means a command was run and the result was observed.
-3. **Separate the maker from the checker.** A fresh reviewer with only the spec and the diff.
-4. **Fresh context, persistent files.** Long work survives context resets because state lives in the repo, not in the chat.
-5. **Every unit of work makes the next one easier.** Lessons and decisions are written where the next run will read them.
+1. **Ceremony scales with risk; approval never disappears.**
+2. **Evidence over claims.** "Done" means a command was run and its output read.
+3. **Separate the maker from the checker.**
+4. **Fresh context, persistent files.** State lives in the repo, so long work survives resets.
+5. **Cheapest durable form.** A test beats a rule; a rule beats a document.
+6. **Small enough to read.** About 400 lines of skills; every line earns its place.
 
 ## Credits
 
-This system stands on ideas from people who published their work:
-
-- [Superpowers](https://github.com/obra/superpowers) by Jesse Vincent: brainstorm → plan → subagent execution with two-stage review, human approval before implementation.
-- Anthropic Engineering: [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (feature list, progress file, init script, one feature per session) and [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) (separate, skeptical evaluator).
-- [The Ralph loop](https://ghuntley.com/ralph/) by Geoffrey Huntley: a fixed prompt, a fresh context each iteration, convergence on a spec.
-- [Compound Engineering](https://every.to/p/compound-engineering) by Every: plan, work, review, compound.
-- Spec-driven development as popularized by [Kiro](https://kiro.dev) (requirements → design → tasks, EARS notation).
+Built on ideas that others published: [Superpowers](https://github.com/obra/superpowers) (iron laws, rationalization tables, session-start injection, subagent review), [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) by Every (the compound step, the durable bar, cheapest form, resumable runs), [Spec Kit](https://github.com/github/spec-kit) by GitHub (clarify and cross-artifact analysis), Anthropic Engineering on [long-running agent harnesses](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) and [separate evaluators](https://www.anthropic.com/engineering/harness-design-long-running-apps), the [Ralph loop](https://ghuntley.com/ralph/) by Geoffrey Huntley, and EARS requirements as used by [Kiro](https://kiro.dev).
 
 ## License
 
