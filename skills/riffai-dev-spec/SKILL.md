@@ -1,55 +1,65 @@
 ---
 name: riffai-dev-spec
-description: SPEC stage of RIFFAI's dev system - understand the existing code, then write requirements, design and tasks (EARS acceptance criteria, ADRs, testable tasks), right-sized for a small team, before any code. Also use to tighten or cut down a spec produced by Kiro or another agent.
+description: SPEC stage of RIFFAI's dev system - map the existing code, clarify ambiguities, write requirements, design and tasks (EARS acceptance criteria, ADRs, testable tasks), then run a consistency analysis before approval. Use before writing code for any M or L task, and to tighten or cut down a spec produced by Kiro or another agent.
 ---
 
 # SPEC
 
-Part of `riffai-dev`. Output: an approved spec that an agent can build without guessing, and that a small team can actually run.
+Part of `riffai-dev`. Output: an approved spec an agent can build without guessing, and a small team can actually run.
 
 ## 1. Understand before writing
 
-1. Read `CLAUDE.md`, `docs/lessons.md`, related ADRs and existing specs.
-2. Map the code the change touches: entry points, data models, APIs, tests. Small repo: read files. Large repo: build a code map first (grep/ripgrep for symbols; a code-graph tool such as graphify if installed) and note the call paths.
-3. Write down what exists, what is missing, and what will change. Ask Teerathap ONE question only if the answer changes the design.
+1. Read `CLAUDE.md`, matching `docs/lessons/` entries, related ADRs and specs. List the lessons that apply.
+2. Map the code the change touches: entry points, data models, APIs, tests. Large repo: dispatch the `riffai-explorer` agent on 2–3 slices in parallel (similar feature, data flow, test patterns), then read the files they name.
+3. Write down: what exists, what is missing, what will change.
 
-## 2. Write the spec (templates in `references/templates.md`)
+## 2. Clarify (one pass, max 5 questions)
 
-- **M task**: one `spec.md` = problem, acceptance criteria, design notes, tasks.
-- **L task**: `requirements.md` → (approve) → `design.md` + `tasks.md` → (approve).
+Scan for ambiguity in this order and keep only items whose answer changes the design: scope boundary · data source and freshness · failure behaviour · scale and cost ceiling · user-visible behaviour · security/data residency · migration of existing data. For each, propose a default. Ask the user only the questions that are expensive to guess wrong; record the rest as `Assumption:` lines in the spec.
 
-Acceptance criteria in EARS form, each observable:
-- `WHEN <trigger> THE SYSTEM SHALL <response>`
-- `IF <condition> THEN THE SYSTEM SHALL <response>`
-- `WHILE <state> THE SYSTEM SHALL <behaviour>`
+## 3. Write the spec (templates: `references/templates.md`)
 
-Always include: non-functional limits (latency, data freshness, monthly cost ceiling), failure behaviour (empty data, upstream down, bad input), and an explicit OUT OF SCOPE list.
+- **M**: one `spec.md`. **L**: `requirements.md` → approve → `design.md` + `tasks.md` → approve.
+- Acceptance criteria in EARS, each observable, each with an ID:
+  `AC-n WHEN <trigger> THE SYSTEM SHALL <response>` · `IF <condition> THEN ...` · `WHILE <state> ...`
+- Always include: non-functional limits (latency, freshness, monthly cost ceiling), failure behaviour (empty data, upstream down, bad input), OUT OF SCOPE.
 
-## 3. Design rules
+## 4. Design rules
 
-- Start from the default stack in `riffai-dev`; any deviation = ADR (`references/templates.md`).
-- Data model first: tables, keys, geometry type + SRID, indexes, migration plan (reversible).
-- Pipelines: idempotent per (tile/AOI, date); results keyed by input date + code/model version; a run table (run_id, inputs, version, row counts, duration, status).
-- APIs: list every endpoint with request/response shape and error cases.
-- Failure modes table: failure → how we detect → what the system does. Silent empty output must be detectable.
+- Default stack from `riffai-dev`; any deviation = ADR.
+- Data model first: tables, keys, geometry type + SRID, indexes, reversible migration plan.
+- Pipelines: idempotent per (tile/AOI, date); results keyed by input date + code/model version; run table (run_id, inputs, version, row counts, duration, status).
+- APIs: every endpoint with request/response and error cases.
+- Failure modes table: failure → detection → response. Silent empty output must be detectable.
 
-## 4. Tasks
+## 5. Tasks
 
-Each task in `tasks.md`:
 ```
 - [ ] T3 Add /plots/{id}/ndvi endpoint
+  covers: AC-2, AC-3
   files: api/routes/plots.py, api/services/ndvi.py, tests/test_ndvi.py
-  proof: pytest tests/test_ndvi.py; curl /plots/42/ndvi returns 200 with series
-  done when: AC-2 and AC-3 pass
+  proof: pytest tests/test_ndvi.py && curl -fsS localhost:8000/plots/42/ndvi
 ```
-- ≤ half a day each, ordered so the system runs after every task.
-- First task builds the thinnest end-to-end slice; later tasks thicken it.
+≤ half a day each; T1 is the thinnest end-to-end slice; the system runs after every task.
 
-## 5. Right-size check (run on every spec, including agent output)
+## 6. Analyze before the gate (required for M/L)
 
-Cut: approval workflows between roles held by the same person, role hierarchies nobody needs yet, extra services, multi-region, generic plugin frameworks, "future-proof" abstractions without a second user. Keep: tests, audit log where data matters, rollback.
-If an agent over-built, send the corrective prompt in `references/templates.md`.
+Dispatch the `riffai-spec-analyst` agent with the spec files only, or run the checks yourself:
 
-## 6. Gate
+| Check | Fails when |
+|---|---|
+| Coverage | an AC has no task, or a task covers no AC |
+| Proof | a task has no runnable proof command |
+| Testability | an AC uses vague words (fast, robust, user-friendly) without a number |
+| Consistency | two ACs or AC vs design contradict; terms named two ways |
+| Scope | design builds something OUT OF SCOPE or not asked for |
+| Right-size | approval chains, role tiers, extra services, multi-region without a forcing AC |
+| Lessons | a matching lesson is ignored |
 
-M: present `spec.md` summary (scope, ACs, risks, estimate) and wait for approval. L: approve requirements first, then design + tasks. Then hand over to `riffai-dev-build`.
+Fix every CRITICAL/HIGH finding before asking for approval. Append the traceability table (AC → tasks → proof) to the spec.
+
+## 7. Gate
+
+Present: scope in 3 lines, ACs, assumptions, risks, estimate, analysis result. Wait for approval. Then `riffai-dev-build`.
+
+If an agent over-built the spec, send the corrective prompt in `references/templates.md`.
