@@ -18,8 +18,11 @@ def run(script: str, stdin: str = "", env: dict | None = None) -> str:
     return out.stdout
 
 
-def guard(command: str, **env) -> str | None:
-    out = run("gate_guard.py", json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}), env)
+def guard(command: str, cwd: str | None = None, **env) -> str | None:
+    payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+    if cwd:
+        payload["cwd"] = cwd
+    out = run("gate_guard.py", json.dumps(payload), env)
     if not out.strip():
         return None
     data = json.loads(out)["hookSpecificOutput"]
@@ -44,6 +47,18 @@ class GateGuard(unittest.TestCase):
         "gcloud storage rm --recursive gs://bucket/x",
         "alembic upgrade head --x env=prod",
         "kubectl --context prod apply -f deploy.yaml",
+        "git push origin +main",
+        "git push origin +feat/x",
+        "psql $DB -c \"DELETE FROM public.plots\"",
+        "psql $DB -c 'DELETE FROM plots'",
+        "psql $DB -c 'TRUNCATE plots'",
+        "gcloud run deploy api --image x --project riffai-prd",
+        "gcloud run deploy api --image x --project=riffai-production",
+        "bq rm -r -f riffai:prod_ds",
+        "gcloud sql databases delete plots --instance riffai-db",
+        "gsutil rb gs://riffai-old",
+        "gcloud storage buckets delete gs://riffai-old",
+        "cd app && alembic upgrade head  # ENV=prod",
     ]
     must_pass = [
         "git push origin feat/plot-ndvi",
@@ -54,6 +69,8 @@ class GateGuard(unittest.TestCase):
         "psql $DB -c \"DELETE FROM plots WHERE id = 3\"",
         "pytest tests/ -q",
         "echo mainline",
+        "gcloud run deploy product-api --image x --region asia-southeast1 --project riffai-dev",
+        "grep -r 'DELETE FROM plots WHERE' app/",
     ]
 
     def test_asks_on_gate_commands(self):
@@ -65,6 +82,17 @@ class GateGuard(unittest.TestCase):
         for cmd in self.must_pass:
             with self.subTest(cmd=cmd):
                 self.assertIsNone(guard(cmd), cmd)
+
+    def test_bare_push_on_main_asks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            git = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x")
+            for cmd in ("git push", "git push origin", "git push -u origin HEAD", "git status && git push"):
+                with self.subTest(cmd=cmd):
+                    self.assertIsNotNone(guard(cmd, cwd=tmp), cmd)
+            git("checkout", "-q", "-b", "feat/x")
+            self.assertIsNone(guard("git push -u origin HEAD", cwd=tmp))
 
     def test_can_be_disabled(self):
         self.assertIsNone(guard("terraform apply", RIFFAI_DEV_GUARD="off"))
