@@ -97,32 +97,27 @@ def insight(ax, x, y, text):
 
 # ---------- figures ----------
 def hero() -> None:
-    plt.rcdefaults()
-    plt.rcParams.update({"font.family": "Space Mono"})
-    fig, ax = plt.subplots(figsize=(13, 3.9))
-    ax.set_xlim(0, 13)
-    ax.set_ylim(0, 3.9)
-    ax.axis("off")
-    ax.text(0.35, 3.15, "riffai-dev", fontsize=34, fontweight="bold", color=INK)
-    ax.text(0.38, 2.6, "a spec-driven, review-gated software development system for AI coding agents",
-            fontsize=12.5, color=INK)
-    stages = ["SPEC", "BUILD", "REVIEW", "SHIP", "LEARN"]
-    x0, w, gap, y = 0.4, 2.05, 0.45, 0.75
-    ax.add_patch(Rectangle((0.25, 0.4), 12.5, 1.55, fill=False, ec=INK, lw=0.7, ls=(0, (4, 3))))
-    ax.text(12.65, 1.72, "agent executes", fontsize=8.5, color=INK, ha="right")
-    for i, s in enumerate(stages):
-        x = x0 + i * (w + gap)
-        ax.add_patch(Rectangle((x, y), w, 0.8, fill=False, ec=INK, lw=0.9))
-        ax.text(x + w / 2, y + 0.4, s, ha="center", va="center", fontsize=13, color=INK)
-        ax.text(x + 0.08, y + 0.86, f"0{i + 1}", fontsize=8, color=INK)
-        if i < len(stages) - 1:
-            ax.annotate("", xy=(x + w + gap - 0.05, y + 0.4), xytext=(x + w + 0.05, y + 0.4),
-                        arrowprops=dict(arrowstyle="-|>", lw=0.8, color=INK))
-    for gx, label in [(x0 + w + gap / 2, "human gate"), (x0 + 3 * (w + gap) + w + gap / 2, "human gate")]:
-        ax.plot([gx], [y + 0.4], marker="D", ms=9, mfc="white", mec=INK, mew=1.0)
-        ax.text(gx, y - 0.28, label, ha="center", fontsize=8.5, color=INK)
-    ax.plot([0.35, 12.65], [2.35, 2.35], color=INK, lw=0.6)
-    save(fig, "hero.png", colors=16)
+    fig, ax = xkcd_canvas(13, 4.6)
+    ax.text(0.35, 3.75, "riffai-dev", fontsize=46, color=INK)
+    ax.text(0.4, 3.15, "a spec-driven, review-gated software development system for AI coding agents",
+            fontsize=14, color=INK)
+    frame(ax, 0.2, 0.25, 12.6, 2.45, None)
+    ax.text(12.65, 2.4, "the agent runs this", ha="right", fontsize=11, color=INK)
+    stages = [("SPEC", "normal"), ("approve", "gate"), ("BUILD", "normal"), ("REVIEW", "normal"),
+              ("SHIP", "normal"), ("approve", "gate"), ("LEARN", "normal")]
+    widths = {"normal": 1.6, "gate": 1.25}
+    x = 0.45
+    prev = None
+    for name, kind in stages:
+        w = widths[kind]
+        box(ax, x, 0.8, w, 1.0, name, kind=kind, size=14 if kind == "normal" else 12)
+        if prev is not None:
+            arrow(ax, (prev, 1.3), (x, 1.3))
+        prev = x + w
+        x += w + 0.3
+    ax.text(6.5, 0.4, "yellow = a human signs.  everything else: the agent does it, proves it, writes it down.",
+            ha="center", fontsize=11, color=INK)
+    save(fig, "hero.png")
 
 
 def pipeline() -> None:
