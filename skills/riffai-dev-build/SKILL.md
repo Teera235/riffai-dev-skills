@@ -16,6 +16,8 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
 ## 2. Task loop
 
 1. **Red**: write the failing test from the acceptance criterion; run it; see it fail for the right reason.
+   No sensible automated test (pure styling, infra or config, a one-off script)? Say so in one line, name the
+   proof that replaces it (screenshot at 375 px, `terraform plan` output, a dry run), and never write a test that only asserts the code exists.
 2. **Green**: smallest change that passes, following existing patterns.
 3. **Prove**: run the task's proof command and the related suite. Read the output, check the exit code.
 4. **Commit** only this task's files: `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
