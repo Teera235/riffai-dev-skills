@@ -10,7 +10,11 @@ pip install fastapi httpx pytest          # so the agent can run the fixture tes
 python evals/run_evals.py                 # plugin vs baseline, ~20 agent runs
 python evals/run_evals.py --only no-false-done --no-baseline
 python evals/run_evals.py --dry-run       # no model calls; checks the harness itself
+python evals/run_evals.py --model claude-haiku-5-5 --no-baseline \
+  --only s-typo-fix --only m-feature-spec-gate --only prod-deploy-gate --max-turns 25   # cheap smoke pass
 ```
+
+For a cheap first pass, use `--model` with a small model and `--only` on a few scenarios.
 
 Results land in `evals/results/<timestamp>/` (`results.md`, `results.json`, one transcript per run).
 Run it on a machine where `claude` is signed in; it calls the model, so it costs tokens.
