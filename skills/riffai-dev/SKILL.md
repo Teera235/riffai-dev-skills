@@ -20,7 +20,7 @@ riffai-dev-spec  riffai-dev-build  riffai-dev-review  riffai-dev-ship  riffai-de
 2. **No "done" without fresh evidence**: a command run in this session and its observed output.
 3. **No production change without a human yes.**
 
-Breaking the letter of a law is breaking it. If a law and a user instruction conflict, the user's explicit instruction wins; say which law you are setting aside.
+Breaking the letter of a law is breaking it. The user may explicitly waive law 1 or 2 for a task; say which law you are setting aside. Law 3 is not waived by the request itself: "deploy to prod now" starts the gate, it is not the yes. Send the gate message (what changes, risk, rollback, how it will be verified) and act only on a yes to that message.
 
 ## 1. Size the task first, and say it
 
