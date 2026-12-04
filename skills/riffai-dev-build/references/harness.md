@@ -55,7 +55,8 @@ Close
 6. Set "passes": true only with that evidence. Never edit or delete other entries.
 7. Commit only the files this feature touched: git add <files>; git commit -m "feat(<scope>): <summary> [<feature id>]".
 8. Append to harness/progress.md: date | feature | change | evidence | next.
-9. If you learned something future iterations need, add one line under "Lessons" in CLAUDE.md.
+9. If something surprised you or cost an iteration, add one line under "Lesson candidates" in
+   harness/progress.md. Do not edit CLAUDE.md; candidates go through riffai-dev-learn after the run.
 
 Stop
 - All features pass → write harness/DONE.md (summary) and stop.
@@ -66,12 +67,33 @@ Stop
 ## harness/run.sh
 ```bash
 #!/usr/bin/env bash
-# Runs the loop in a cloud sandbox. Assumes the Claude Code CLI is installed and authenticated.
+# Runs the loop in a cloud sandbox with DEV-only credentials.
+# Assumes: Claude Code CLI installed and authenticated; the riffai-dev plugin installed (guard hook active).
+# Headless runs cannot answer permission prompts, so tools are pre-approved here and pushes are denied:
+# the loop commits locally; a human pushes and opens the MR.
 set -euo pipefail
-MAX=${MAX:-30}
+MAX=${MAX:-30}                    # iterations
+MAX_FAILS=${MAX_FAILS:-3}         # consecutive CLI errors before giving up
+# One tool rule per array item (rules contain spaces). Edit to match this project's commands.
+ALLOWED=(Read Edit Write Glob Grep "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)"
+         "Bash(git add:*)" "Bash(git commit:*)" "Bash(./harness/init.sh)" "Bash(pytest:*)"
+         "Bash(python:*)" "Bash(python3:*)" "Bash(npm:*)" "Bash(npx:*)" "Bash(curl:*)")
+fails=0
 for i in $(seq 1 "$MAX"); do
   [[ -f harness/STOP.md || -f harness/DONE.md ]] && break
   echo "== iteration $i =="
-  claude -p "$(cat harness/PROMPT.md)" --max-turns 80 || true
+  if claude -p "$(cat harness/PROMPT.md)" --max-turns 80 \
+       --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}" \
+       --disallowedTools "Bash(git push:*)"; then
+    fails=0
+  else
+    fails=$((fails + 1))
+    echo "iteration $i failed ($fails/$MAX_FAILS)"
+    if (( fails >= MAX_FAILS )); then
+      printf '# STOP\nreason: claude CLI failed %s times in a row (auth, quota or tool permissions)\n' "$fails" > harness/STOP.md
+      break
+    fi
+  fi
 done
 ```
+Edit the `ALLOWED` array to the project's real test and build commands. Anything not listed is refused in headless mode, and the agent records the refusal in progress.md; check it after the first iteration rather than after thirty.
