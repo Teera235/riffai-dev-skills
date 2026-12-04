@@ -23,8 +23,15 @@ Owner: <name> | Size: M | Target date: <date> | Cost ceiling: <x/month>
 ## Out of scope
 - ...
 
+## Assumptions
+- Assumption: ...
+
 ## Tasks
-- [ ] T1 ... | files | proof | done when
+- [ ] T1 ... | covers: AC-1 | files | proof
+
+## Traceability (filled by analysis)
+| AC | Tasks | Proof |
+|---|---|---|
 ```
 
 ## requirements.md (L task)
@@ -39,7 +46,8 @@ As a <user>, I want <capability>, so that <outcome>.
 - AC-1.1 WHEN ... THE SYSTEM SHALL ...
 ## Non-functional
 ## Out of scope
-## Open questions (max 3)
+## Assumptions
+## Open questions (max 5, only design-changing)
 ```
 
 ## design.md (L task)
