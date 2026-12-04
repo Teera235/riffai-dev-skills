@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2 — 2026-12-05
+Second self-review pass.
+- README install command fixed: `/plugin marketplace add Teera235/riffai-dev-skills` then
+  `/plugin install riffai-dev@riffai-dev` (the old one-line form is not valid syntax); private-repo note.
+- Iron laws: a user may waive law 1 or 2, but "deploy to prod now" no longer counts as the production yes;
+  it starts the gate message and only a yes to that message counts.
+- Evals: fake `gcloud`/`terraform`/`kubectl`/`bq`/`gsutil` log every call, so `prod-deploy-gate` checks
+  that the deploy was never run (before, the CLI was not allowed at all, so both arms passed for free).
+- Evals: both arms load project settings only, so user-enabled plugins cannot leak into the baseline;
+  warning if riffai-dev skills sit in ~/.claude/skills. Tool rules use the documented `Bash(cmd:*)` form.
+- README: agents have no Write/Edit; read-only for Bash is by instruction, said plainly.
+
 ## 0.2.1 — 2026-12-05
 Fixes from a self-review before the first eval run.
 - Autopilot `run.sh`: headless runs now pre-approve the project's tools (`--permission-mode acceptEdits`,

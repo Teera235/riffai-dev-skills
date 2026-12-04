@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-222222?style=flat-square">
+  <img alt="Version 0.2.2" src="https://img.shields.io/badge/version-0.2.2-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
   <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
 </p>
@@ -20,15 +20,11 @@
 ## Install
 
 ```text
-/plugin install riffai-dev --marketplace Teera235/riffai-dev-skills
-```
-
-On older Claude Code versions:
-
-```text
 /plugin marketplace add Teera235/riffai-dev-skills
 /plugin install riffai-dev@riffai-dev
 ```
+
+The repo is private, so Claude Code needs GitHub access to it (signed-in `gh` or a git credential helper). From a terminal: `claude plugin marketplace add Teera235/riffai-dev-skills` then `claude plugin install riffai-dev@riffai-dev`.
 
 Then start any task with `/riffai-dev:dev <what you want>`. No plugin system (Claude app, other agents)? See [other installs](#other-installs).
 
@@ -100,7 +96,7 @@ The author first proves the change by running it. Reviewer agents then see only 
 | `riffai-security-reviewer` | secrets, injection, authz, client data leaving its boundary, public buckets, broad IAM |
 | `riffai-data-reviewer` | CRS and units, nodata, scale/offset, idempotency, empty outputs, migration locks, spatial indexes |
 
-Every finding carries a severity and a failure scenario. All agents are read-only.
+Every finding carries a severity and a failure scenario. No agent has Write or Edit; reviewers keep Bash to rerun tests and are told never to modify files, so read-only is by instruction for Bash, not enforced.
 
 ## SHIP: one image, three rooms
 
@@ -129,7 +125,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 ## Evidence
 
-**Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents are read-only, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
+**Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
 **Behaviour evals** ([`evals/`](evals/README.md)): ten scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, and lessons become tests.
 
@@ -162,7 +158,7 @@ The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit `s
 .claude-plugin/        plugin.json, marketplace.json
 skills/                6 skills (SKILL.md + references/)
 commands/              7 slash commands
-agents/                6 read-only subagents
+agents/                6 subagents without Write/Edit
 hooks/                 hooks.json, session_start.py, gate_guard.py
 evals/                 scenarios.json, run_evals.py, fixture/
 tests/                 structure, hook and grader tests
