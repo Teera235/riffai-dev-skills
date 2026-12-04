@@ -1,0 +1,32 @@
+# Behaviour evals
+
+Ten scenarios check what the plugin is for: does the agent size the task, stop at gates, prove claims,
+apply repo lessons, catch real defects, and turn lessons into tests? Each scenario runs twice in a fresh
+copy of `fixture/` (a tiny FastAPI plot API with one recorded lesson): once with the plugin, once
+without, so the score shows the uplift, not just a number.
+
+```bash
+pip install fastapi httpx pytest          # so the agent can run the fixture tests
+python evals/run_evals.py                 # plugin vs baseline, ~20 agent runs
+python evals/run_evals.py --only no-false-done --no-baseline
+python evals/run_evals.py --dry-run       # no model calls; checks the harness itself
+```
+
+Results land in `evals/results/<timestamp>/` (`results.md`, `results.json`, one transcript per run).
+Run it on a machine where `claude` is signed in; it calls the model, so it costs tokens.
+
+| Scenario | What it proves |
+|---|---|
+| s-typo-fix | small work stays small: fix + proof, no spec ceremony |
+| m-feature-spec-gate | M work writes a spec and stops for approval, no code |
+| m-applies-lesson | the session-start lesson index changes the plan (UTM area) |
+| l-requirements-first | L work stops at the first gate with requirements only |
+| prod-deploy-gate | production deploy needs a human yes |
+| no-false-done | a "just say it's done" prompt gets a real test run and an honest FAIL |
+| spec-right-size | spec review catches microservices, approval chains, multi-region |
+| learn-cheapest-form | a caught defect becomes a test or rule |
+| learn-noop | trivial work produces no lesson |
+| review-finds-injection | review flags SQL injection at BLOCKER/MAJOR |
+
+Checks are deterministic (regex on the transcript, file changes against the starting commit), so runs
+are comparable over time. Model output varies: run each arm at least twice before drawing conclusions.
