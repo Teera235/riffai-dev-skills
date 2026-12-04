@@ -9,6 +9,15 @@
 ]
 ```
 
+## harness/progress.md (header)
+```markdown
+run_id: 2026-12-05-plot-ndvi-api
+spec: docs/specs/plot-ndvi/
+started: 2026-12-05
+---
+2026-12-05 | AC-1 | add POST /plots | pytest tests/test_plots.py: 6 passed | next AC-2
+```
+
 ## harness/budget.md
 ```markdown
 Max iterations: 30
@@ -33,7 +42,7 @@ pytest -q tests/smoke
 You are one iteration of the build loop for <PROJECT>. You have no memory of earlier iterations.
 
 Orient
-1. Read harness/progress.md (last 30 lines), `git log --oneline -10`, harness/features.json, CLAUDE.md.
+1. Read the run_id and the last 30 lines of harness/progress.md, `git log --oneline -10`, harness/features.json, CLAUDE.md.
 2. Run ./harness/init.sh. If it fails, fixing it is your only task this iteration.
 
 Work
@@ -44,7 +53,7 @@ Work
 
 Close
 6. Set "passes": true only with that evidence. Never edit or delete other entries.
-7. Commit "feat(<scope>): <feature id> <summary>".
+7. Commit only the files this feature touched: git add <files>; git commit -m "feat(<scope>): <summary> [<feature id>]".
 8. Append to harness/progress.md: date | feature | change | evidence | next.
 9. If you learned something future iterations need, add one line under "Lessons" in CLAUDE.md.
 
