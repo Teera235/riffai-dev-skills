@@ -40,3 +40,14 @@ At the PROD gate send one message: what changes, risk, rollback, how it will be 
 3. Release note: 3–5 user-facing lines.
 4. Report status (format in `riffai-dev`).
 5. Hand off to `riffai-dev-learn` if anything in this change cost time, surprised you, or was caught by review. Delete merged branches; close tasks.
+
+## Deliverable handoff (files for people, not a deploy)
+
+For figures, reports, datasets or videos handed to a team:
+- A README in the owner's language: one row per file with what it shows, sources, model, and status
+  **ready / needs-check (by whom) / unvalidated / blocked (why)**; key numbers with their assumptions; known limits.
+- A contact sheet for anything visual.
+- Company account and company storage only; sharing restricted to the organisation until numbers are validated.
+- Check upload limits before promising a format (browser uploads ~4 MB per call: send MP4 instead of large GIFs,
+  JPEG q95 instead of large PNGs, and list what stayed local).
+- Never ship code, raw data, model weights or anything holding a token with the deliverable.
