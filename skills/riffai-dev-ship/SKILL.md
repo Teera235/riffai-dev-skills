@@ -25,7 +25,7 @@ Part of `riffai-dev`. Input: reviewed, approved change. Output: change running a
 | DEV → STAGING | review APPROVED · CI green · migration up/down tested · smoke passes in DEV |
 | STAGING → PROD (human) | smoke + main flow pass in STAGING with realistic data · rollback commands written · cost change known · release note ready · not Friday evening unless urgent |
 
-At the PROD gate send one message: what changes, risk, rollback, how it will be verified. Wait for yes. The plugin's guard hook will also stop prod deploys and pushes to `main` for confirmation; never work around it.
+At the PROD gate send one message: what changes, risk, rollback, how it will be verified. Wait for yes. Do not run the prod command until that yes arrives; the plugin's guard hook stops prod deploys and pushes to `main` as a backstop, and is never the way to ask. Never work around it.
 
 ## 4. Migrations and rollback
 
