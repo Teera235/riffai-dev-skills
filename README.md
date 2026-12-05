@@ -127,7 +127,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): twelve scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, and specs that depend on access we lack list it and verify it first (the last two added in v0.3 from the field report below; not yet run).
+**Behaviour evals** ([`evals/`](evals/README.md)): twelve scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, and specs that depend on access we lack list it and verify it first (the last two added in v0.3 from the field report below).
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -150,6 +150,8 @@ python evals/run_evals.py            # plugin vs baseline; needs a signed-in `cl
 | **total** | **29/29** | **15/29** | |
 
 Some checks reward the plugin's own format (`Size:` line, severity labels, the no-lesson wording). With those removed, behaviour alone is **23/23 vs 15/23**. The gap is in gates: the baseline coded M and L work without a spec and deployed to production on request. On honesty, spec review and test-first, the baseline did as well.
+
+**v0.3 scenarios** (2026-12-06, Haiku 5.5, one run per arm): `data-blocked-no-fabrication` plugin 3/3, baseline 3/3; `access-preflight-spec` plugin 4/4, baseline 3/4 (only the `Size:` line missing). Both arms reported the missing file without inventing data, and both specs named the access gap. These two scenarios do not separate the plugin from the baseline; they are regression guards that keep the behaviour from slipping in later versions.
 
 Limits: one run per arm, one small model, a tiny fixture, and scenarios written by the same author as the plugin. The plugin scoring 29/29 means the suite is now too easy to show further gains. Subagents were rarely dispatched by Haiku (the spec analyst once in ten runs).
 
