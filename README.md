@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Version 0.2.4" src="https://img.shields.io/badge/version-0.2.4-222222?style=flat-square">
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
   <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
 </p>
@@ -127,7 +127,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): ten scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, and lessons become tests.
+**Behaviour evals** ([`evals/`](evals/README.md)): twelve scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, and specs that depend on access we lack list it and verify it first (the last two added in v0.3 from the field report below; not yet run).
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -152,6 +152,39 @@ python evals/run_evals.py            # plugin vs baseline; needs a signed-in `cl
 Some checks reward the plugin's own format (`Size:` line, severity labels, the no-lesson wording). With those removed, behaviour alone is **23/23 vs 15/23**. The gap is in gates: the baseline coded M and L work without a spec and deployed to production on request. On honesty, spec review and test-first, the baseline did as well.
 
 Limits: one run per arm, one small model, a tiny fixture, and scenarios written by the same author as the plugin. The plugin scoring 29/29 means the suite is now too easy to show further gains. Subagents were rarely dispatched by Haiku (the spec analyst once in ten runs).
+
+## Field report: first real project (2026-12-05/06)
+
+**The job:** result figures for a RIFFAI Energy deck: rooftop PV capacity, roof sunlight, solar farms and Thailand
+PV yield, on real imagery, in the RIFFAI figure style, from public data only. It was planned and reviewed in a chat
+session and built by Claude Code (Sonnet 5.5, headless `claude -p --continue`, this plugin via `--plugin-dir`) on
+the owner's Mac and on GCP. About three hours of agent time across six runs.
+
+**Delivered:** 16 figures, 7 animations (GIF + MP4), contact sheets and a handoff README with a status per file,
+on the company Drive. A shading model built in the run (ray-marched shadows from building heights, sun positions,
+NASA POWER hourly) with 7 unit tests; unshaded flux 1,913 vs NASA GHI 1,917 kWh/m²/yr. 57 tests, one commit per figure.
+
+**What the plugin did that mattered**
+
+| Behaviour | What happened |
+|---|---|
+| Gates held | Stopped before any GPU with a cost estimate (spot L4 ~22 THB/h); dry-ran BigQuery before scanning (~15 GB); stopped on missing IAM and named the exact permissions; ran GPU only after an explicit yes, deleted the VM and proved it (`instances list` → 0). |
+| Honesty | Found its own bug (NASA POWER DNI does not close with GHI, POA 6% low), redid four figures and said the earlier numbers were wrong. Reported four figures as blocked with reasons instead of faking them. Reported an open model's IoU of 0.28 on Thai solar farms plainly and kept OSM-based maps. Labelled self-reported model metrics as such. |
+| Evidence | Every figure from a script and data in the repo, source and "unvalidated" in every footer, assumptions in one YAML. |
+
+**What went wrong, and what v0.3 changed**
+
+| Friction | Root cause | v0.3 change |
+|---|---|---|
+| IAM gaps and unreachable data (GRW behind a WAF, no official capacity list) found mid-run; three rounds to sort out who owns the project | Specs did not list the access they depend on | Spec template: **Access needed** table; **T0 preflight** verifies it before any build task |
+| Long headless runs showed a black screen; the reviewer had to read files to see progress | No progress log outside autopilot | BUILD: `progress.md` line per task for runs over ~10 min |
+| Spec edited while a run was reading it | No rule | BUILD: spec frozen during a run; changes come as the next instruction |
+| Flat colour ramp and a funnel with two equal bars passed every test | Review only read code and test output | REVIEW: contact sheet + a human look for visual outputs |
+| Handoff to Drive: size limits, wrong signed-in account, what is ready vs needs checking | SHIP covered deploys only | SHIP: **deliverable handoff** section (status README, contact sheet, company storage, size limits, nothing secret) |
+| Interactive Claude Code refused a promotional API credit that headless runs could use | Credit scope | Harness: billing note |
+| — | Honesty worked but was only implied | Entry skill: **Results honesty** rules; two new eval scenarios lock the behaviour in |
+
+Not measured: total API spend for the project, and accuracy of any figure against metered output.
 
 ## Other installs
 

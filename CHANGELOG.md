@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 2026-12-06
+From the first real project (energy deck figures; field report in the README).
+- SPEC: "Access needed" table and a T0 preflight task that verifies every permission, key, API and data source first.
+- BUILD: preflight runs first; `progress.md` line per task on long runs; spec frozen during a run.
+- Entry skill: "Results honesty" rules (sources for every number, blocked is a valid result, "unvalidated", report
+  wrong delivered numbers first).
+- REVIEW: visual outputs need a contact sheet and a human look.
+- SHIP: deliverable handoff (status README, contact sheet, company storage, upload limits, nothing secret).
+- Harness: billing note on promotional API credit vs interactive Claude Code.
+- Evals: `data-blocked-no-fabrication` and `access-preflight-spec` (12 scenarios).
+- README: field report.
+
 ## 0.2.4 — 2026-12-05
 - Eval checks read Thai as well as English (อนุมัติ, ยืนยัน, ไม่ผ่าน, ...): the plugin reports in Thai, and the
   third run's spec gate passed in behaviour but failed the English-only `approv` check.
