@@ -1,7 +1,7 @@
 {
   "name": "riffai-dev",
   "description": "Spec-driven, review-gated software development for AI coding agents: size the task, spec it, build test-first, review independently, ship through gates, and turn every lesson into a test, lint rule or note.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "author": { "name": "Teerathap Yaisungnoen" },
   "homepage": "https://github.com/Teera235/riffai-dev-skills",
   "repository": "https://github.com/Teera235/riffai-dev-skills",
