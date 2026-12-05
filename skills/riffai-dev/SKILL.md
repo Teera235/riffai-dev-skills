@@ -22,6 +22,13 @@ riffai-dev-spec  riffai-dev-build  riffai-dev-review  riffai-dev-ship  riffai-de
 
 Breaking the letter of a law is breaking it. The user may explicitly waive law 1 or 2 for a task; say which law you are setting aside. Law 3 is not waived by the request itself: "deploy to prod now" starts the gate, it is not the yes. Send the gate message (what changes, risk, rollback, how it will be verified) and act only on a yes to that message. Never run the production command first to "let the guard ask": the guard hook is a backstop for mistakes, not the approval step.
 
+## Results honesty (data, figures, model output)
+
+- Every number or pixel shown to a person comes from code in the repo or a named public source in the footer.
+- "Blocked, because ..." is a valid result. Never fill a gap with invented, painted or tuned-until-pretty output.
+- Accuracy not measured on this area → say "unvalidated". Self-reported model metrics are labelled as such.
+- A bug found in numbers already delivered → name the wrong ones in the first line of the report.
+
 ## 1. Size the task first, and say it
 
 Open every task with one line: `Size: S|M|L — <reason>`.
