@@ -75,7 +75,7 @@ set -euo pipefail
 MAX=${MAX:-30}                    # iterations
 MAX_FAILS=${MAX_FAILS:-3}         # consecutive CLI errors before giving up
 # One tool rule per array item (rules contain spaces). Edit to match this project's commands.
-ALLOWED=(Read Edit Write Glob Grep "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)"
+ALLOWED=(Read Edit Write Glob Grep Agent Task "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)"
          "Bash(git add:*)" "Bash(git commit:*)" "Bash(./harness/init.sh)" "Bash(pytest:*)"
          "Bash(python:*)" "Bash(python3:*)" "Bash(npm:*)" "Bash(npx:*)" "Bash(curl:*)")
 fails=0
