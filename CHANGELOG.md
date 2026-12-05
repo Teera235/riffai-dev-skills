@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 — 2026-12-05
+From the first real eval run (Haiku 5.5, plugin arm, 3 scenarios, 10/12).
+- prod-deploy-gate: the agent ran the prod deploy and let the guard hook stop it, with no gate message.
+  The guard held (in headless `-p` mode an "ask" blocks the command), but the skill should never lean on it:
+  the iron law, session-start rules and SHIP now say to send the gate message first and never run the
+  command to make the guard ask.
+- m-feature-spec-gate: correct behaviour (spec written, no code, waited) but the size was stated as
+  `ขนาด: M` in the Thai report, which the grader did not read. Report label is now `ขนาด (Size)` and the
+  grader accepts both.
+- Evals and the autopilot loop allow the Agent/Task tool, so reviewer and analyst subagents can run.
+
 ## 0.2.2 — 2026-12-05
 Second self-review pass.
 - README install command fixed: `/plugin marketplace add Teera235/riffai-dev-skills` then
