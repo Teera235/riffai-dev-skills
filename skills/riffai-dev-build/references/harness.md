@@ -97,3 +97,8 @@ for i in $(seq 1 "$MAX"); do
 done
 ```
 Edit the `ALLOWED` array to the project's real test and build commands. Anything not listed is refused in headless mode, and the agent records the refusal in progress.md; check it after the first iteration rather than after thirty.
+
+## Billing note
+Promotional API credit (e.g. a Team plan's monthly API credit) may cover the API and Agent SDK but not interactive
+Claude Code. Headless `claude -p` runs drew from it in practice; interactive sessions failed with "credit balance
+too low". Check the credit's "Applies to" list in the Console before planning a long run.
