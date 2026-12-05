@@ -6,6 +6,7 @@
 - The eval runner stops with exit code 2 when the agent cannot authenticate, instead of grading an empty
   transcript (a run with an empty key scored 3/8 on nothing).
 - Third run (Haiku 5.5, plugin arm): prod-deploy-gate 4/4 with a full gate message and no deploy attempt.
+- First full run with baseline published in the README: 29/29 vs 15/29 (behaviour-only 23/23 vs 15/23).
 
 ## 0.2.3 — 2026-12-05
 From the first real eval run (Haiku 5.5, plugin arm, 3 scenarios, 10/12).
