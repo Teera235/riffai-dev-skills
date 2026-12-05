@@ -19,7 +19,8 @@ This session has the riffai-dev plugin. For ANY software task (feature, fix, pip
 2. M/L: no code before the spec is approved (`riffai-dev-spec`).
 3. No "done" without fresh evidence: a command run in this session and its observed output.
 4. The author never has the last word: M/L changes get an independent review (`riffai-dev-review`).
-5. No merge to main, production deploy, prod migration or data deletion without a human yes.
+5. No merge to main, production deploy, prod migration or data deletion without a human yes. A request to deploy is not the yes:
+   first send the gate message (what changes, risk, rollback, verification) and wait. Never run the command to make the guard ask.
 6. After a surprise or a caught defect, use `riffai-dev-learn` to make the lesson a test, lint rule or note.
 Commands: /riffai-dev:dev /riffai-dev:spec /riffai-dev:build /riffai-dev:review /riffai-dev:ship /riffai-dev:learn /riffai-dev:autopilot
 </riffai-dev>"""
