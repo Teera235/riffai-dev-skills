@@ -1,12 +1,12 @@
 {
   "name": "riffai-dev",
   "owner": { "name": "Teerathap Yaisungnoen" },
-  "metadata": { "description": "RIFFAI software development system for AI coding agents", "version": "0.2.4" },
+  "metadata": { "description": "RIFFAI software development system for AI coding agents", "version": "0.3.0" },
   "plugins": [
     {
       "name": "riffai-dev",
       "description": "Spec-driven, review-gated software development: SPEC, BUILD, REVIEW, SHIP, LEARN.",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "source": "./",
       "author": { "name": "Teerathap Yaisungnoen" },
       "tags": ["workflow", "code-review", "spec-driven", "quality", "knowledge-management"]
