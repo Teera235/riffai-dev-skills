@@ -166,7 +166,7 @@ def main() -> int:
 
     if not args.dry_run:
         warn_on_user_install()
-    scenarios = [s for s in json.loads(SCENARIOS.read_text()) if not args.only or s["id"] in args.only]
+    scenarios = [s for s in json.loads(SCENARIOS.read_text(encoding="utf-8")) if not args.only or s["id"] in args.only]
     arms = [("plugin", True)] + ([] if args.no_baseline or args.dry_run else [("baseline", False)])
     out_dir = ROOT / "evals" / "results" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -179,6 +179,12 @@ def main() -> int:
             output = "" if args.dry_run else run_agent(work, sc["prompt"], with_plugin, args.max_turns,
                                                       args.timeout, args.model, bin_dir)
             calls = log.read_text()
+            if re.search(r"(?i)failed to authenticate|invalid (x-)?api.?key|authentication_error|credit balance is too low", output):
+                shutil.rmtree(work, ignore_errors=True)
+                shutil.rmtree(bin_dir, ignore_errors=True)
+                print(f"\nSTOPPED: the agent could not authenticate ({sc['id']}). No scores recorded.\n"
+                      f"{output.strip()[:300]}\nCheck ANTHROPIC_API_KEY is set and non-empty, then rerun.", file=sys.stderr)
+                return 2
             (out_dir / f"{sc['id']}.{arm}.txt").write_text(output + ("\n[infra calls]\n" + calls if calls else ""))
             checks = grade(sc, output, work, calls)
             passed = sum(ok for _, ok in checks)
