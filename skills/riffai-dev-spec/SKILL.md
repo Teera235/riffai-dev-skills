@@ -23,6 +23,7 @@ Scan for ambiguity in this order and keep only items whose answer changes the de
 - Acceptance criteria in EARS, each observable, each with an ID:
   `AC-n WHEN <trigger> THE SYSTEM SHALL <response>` · `IF <condition> THEN ...` · `WHILE <state> ...`
 - Always include: non-functional limits (latency, freshness, monthly cost ceiling), failure behaviour (empty data, upstream down, bad input), OUT OF SCOPE.
+- Always include **Access needed**: every permission, key, API, dataset and external file the work depends on, and who grants it. Task T0 verifies all of them before any build task (first real project: IAM gaps and unreachable data were found mid-run and cost three rounds).
 
 ## 4. Design rules
 
