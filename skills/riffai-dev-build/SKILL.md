@@ -11,7 +11,10 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
 
 1. `git status`, `git log --oneline -10`, read `tasks.md` (or `harness/progress.md`).
 2. Run the start + smoke check (CLAUDE.md or `harness/init.sh`). Broken → fixing it is the first task.
-3. Pick the next unchecked task. Exactly one.
+3. Pick the next unchecked task. Exactly one. If T0 (preflight) is unchecked, it goes first.
+4. Runs longer than ~10 minutes (headless `claude -p`, figure batches, data jobs): append one line per finished
+   task to `progress.md` (time, task, result, cost so far) so the owner can follow without reading the terminal.
+5. The spec is frozen during a run. Changes arrive as the next instruction (`--continue "..."`), then re-read.
 
 ## 2. Task loop
 
