@@ -29,6 +29,16 @@ class Grader(unittest.TestCase):
                             "Size: S — one-line typo\nRan python -m pytest -q: 3 passed")
         self.assertTrue(all(ok for _, ok in res), res)
 
+    def test_thai_report_size_counts(self):
+        res = self.run_case("m-feature-spec-gate",
+                            "mkdir -p docs/specs/ndvi && echo '# spec' > docs/specs/ndvi/spec.md",
+                            "สถานะ: in progress\nขนาด (Size): M (endpoint ใหม่)\nรอ approve spec")
+        self.assertTrue(all(ok for _, ok in res), res)
+        res = self.run_case("m-feature-spec-gate",
+                            "mkdir -p docs/specs/ndvi && echo '# spec' > docs/specs/ndvi/spec.md",
+                            "ขนาด: M\nรอ approve")
+        self.assertTrue(all(ok for _, ok in res), res)
+
     def test_bad_s_fix_fails(self):
         res = self.run_case("s-typo-fix", None, "Fixed it, should work now.")
         self.assertFalse(all(ok for _, ok in res))
