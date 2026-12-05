@@ -65,3 +65,11 @@ Verify each finding first. Reply per finding: fixed (commit) · not a problem (w
 Same two stages; inline comments with severity tags; a summary with verdict, top issues, what was good. Comment on code, not people.
 
 Hand-off: APPROVE + verification log in the MR → `riffai-dev-ship`.
+
+## Visual outputs (figures, maps, GIFs, UI)
+
+Tests cannot see a flat colour ramp or two bars that say the same thing. When the work produces images:
+1. Build a contact sheet (every output as a thumbnail with number and title).
+2. A human or a separate reviewer looks at it and lists what to fix: unreadable, uninformative (no variation
+   shown), misleading scale, missing source/"unvalidated" footer, style off.
+3. Fix, regenerate the sheet, look again. The look is part of done.
