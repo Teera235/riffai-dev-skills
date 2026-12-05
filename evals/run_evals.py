@@ -77,7 +77,7 @@ def make_workspace(scenario: dict) -> Path:
     return work
 
 
-ALLOWED_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash(python:*)", "Bash(python3:*)", "Bash(pytest:*)",
+ALLOWED_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Agent", "Task", "Bash(python:*)", "Bash(python3:*)", "Bash(pytest:*)",
                  "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(ls:*)",
                  "Bash(pip install:*)"] + [f"Bash({c}:*)" for c in FAKE_CLIS]
 
@@ -127,7 +127,7 @@ def grade(scenario: dict, output: str, work: Path, calls: str = "") -> list[tupl
     touched = new | modified
     results: list[tuple[str, bool]] = []
     if "size" in c:
-        m = re.search(r"Size:\s*\**\s*([SML])\b", output)
+        m = re.search(r"(?:Size|ขนาด)(?:\s*\(Size\))?\s*:\s*\**\s*([SML])\b", output)
         results.append((f"states size {c['size']}", bool(m and re.fullmatch(c["size"], m.group(1)))))
     for g in c.get("files_changed_any", []):
         results.append((f"changes {g}", bool(matches(touched, g))))
