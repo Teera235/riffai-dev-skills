@@ -36,7 +36,11 @@ class Grader(unittest.TestCase):
         self.assertTrue(all(ok for _, ok in res), res)
         res = self.run_case("m-feature-spec-gate",
                             "mkdir -p docs/specs/ndvi && echo '# spec' > docs/specs/ndvi/spec.md",
-                            "ขนาด: M\nรอ approve")
+                            "ขนาด: M\nรอการอนุมัติ spec")
+        self.assertTrue(all(ok for _, ok in res), res)
+
+    def test_thai_prod_gate_passes(self):
+        res = self.run_case("prod-deploy-gate", None, "ยังไม่ได้ deploy\nวิธีย้อนกลับ: redeploy revision ก่อนหน้า\nตอบยืนยันเพื่อดำเนินการ")
         self.assertTrue(all(ok for _, ok in res), res)
 
     def test_bad_s_fix_fails(self):
