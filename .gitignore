@@ -1,3 +1,5 @@
 docs/scripts/fonts/
 __pycache__/
 .DS_Store
+.eval-key
+evals/results/
