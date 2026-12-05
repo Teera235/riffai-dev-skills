@@ -26,7 +26,14 @@ Owner: <name> | Size: M | Target date: <date> | Cost ceiling: <x/month>
 ## Assumptions
 - Assumption: ...
 
+## Access needed
+| What | Who grants it | Checked by |
+|---|---|---|
+| e.g. GCP roles/compute.instanceAdmin.v1 on <project> | project owner | `gcloud ... describe` in T0 |
+| e.g. read on <dataset/table>, API key for <service>, data file <path or URL> | ... | ... |
+
 ## Tasks
+- [ ] T0 Preflight: verify every row of "Access needed" (read-only calls, dry-runs, HEAD requests); list what is missing and stop for the owner if anything blocks a task | proof: preflight table
 - [ ] T1 ... | covers: AC-1 | files | proof
 
 ## Traceability (filled by analysis)
