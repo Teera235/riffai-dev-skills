@@ -1,0 +1,6 @@
+#!/bin/zsh
+# oc-loop: run harness/run.sh in the current project with the Keychain API key.
+[[ -x harness/run.sh ]] || { echo "No harness/run.sh here. Run /rd-autopilot in oc first."; exit 1; }
+export ANTHROPIC_API_KEY="$(security find-generic-password -s anthropic-api -w 2>/dev/null)"
+[[ -n "$ANTHROPIC_API_KEY" ]] || { echo "No key in Keychain service 'anthropic-api'"; exit 1; }
+exec harness/run.sh "$@"

@@ -1,0 +1,16 @@
+#!/bin/zsh
+# oc: OpenCode with the RIFFAI dev system.
+# - Refreshes riffai-dev skills from ~/riffai-dev-skills into ~/.config/opencode/skills (real copies).
+# - Reads the Anthropic API key from the macOS Keychain; it is never written to a file or shell history.
+SRC="${RIFFAI_DEV_REPO:-$HOME/riffai-dev-skills}/skills"; DST="$HOME/.config/opencode/skills"
+if [[ -d "$SRC" ]]; then
+  mkdir -p "$DST"
+  for d in "$SRC"/riffai-dev*(/); do
+    n="${d:t}"
+    [[ -L "$DST/$n" ]] && rm "$DST/$n"
+    rsync -a --delete "$d/" "$DST/$n/"
+  done
+fi
+export ANTHROPIC_API_KEY="$(security find-generic-password -s anthropic-api -w 2>/dev/null)"
+if [[ -z "$ANTHROPIC_API_KEY" ]]; then echo "No key in Keychain service 'anthropic-api'"; exit 1; fi
+exec opencode "$@"
