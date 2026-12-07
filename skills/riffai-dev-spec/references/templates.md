@@ -31,6 +31,8 @@ Owner: <name> | Size: M | Target date: <date> | Cost ceiling: <x/month>
 |---|---|---|
 | e.g. GCP roles/compute.instanceAdmin.v1 on <project> | project owner | `gcloud ... describe` in T0 |
 | e.g. read on <dataset/table>, API key for <service>, data file <path or URL> | ... | ... |
+| Push to the code remote without a prompt (the agent will commit and push for days) | repo owner | `git ls-remote origin` and `git push --dry-run origin HEAD:refs/heads/<branch>` in T0 |
+| Read the session's model spend (`opencode stats` or equivalent) | owner | command runs in T0 |
 
 ## Tasks
 - [ ] T0 Preflight: verify every row of "Access needed" (read-only calls, dry-runs, HEAD requests); list what is missing and stop for the owner if anything blocks a task | proof: preflight table
