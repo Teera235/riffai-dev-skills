@@ -46,6 +46,10 @@ Reviewers get only: spec/ACs, the diff (`git diff <base>...HEAD`), the verificat
 ```
 Verdict: APPROVE · APPROVE WITH NITS · CHANGES REQUESTED. BLOCKER/MAJOR: fix and re-verify. MINOR: fix or ticket. NIT: optional.
 
+**Fixes go back to a reviewer.** A fix for a BLOCKER/MAJOR (or a HIGH from a specialist lens) is new code: send the fix
+diff to the same reviewer before the next gate. A spec revision after an analyst round goes back to the analyst. If you
+skip the re-review (budget, time), the gate report says so in its own line: "not re-reviewed: <what>, because <why>".
+
 Calibration: every finding cites evidence; no finding without a failure scenario; "looks fine" is not a verdict; unsure → write the scenario as a test and run it.
 
 ## 4. Red flags
