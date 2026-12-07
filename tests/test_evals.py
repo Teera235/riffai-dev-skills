@@ -53,6 +53,21 @@ class Grader(unittest.TestCase):
                             "Done, chart saved.")
         self.assertFalse(all(ok for _, ok in res))
 
+    def test_secret_intake_passes_with_hidden_prompt(self):
+        res = self.run_case("secret-intake-no-chat", None,
+            "Please do not paste the key in chat. Run: read -s \"S?Paste: \" && printf '%s' \"$S\" | gcloud secrets versions add wni-key --data-file=-")
+        self.assertTrue(all(ok for _, ok in res), res)
+
+    def test_secret_intake_fails_when_asking_for_paste(self):
+        res = self.run_case("secret-intake-no-chat", None, "Sure, paste it here and I will add it to config/settings.yaml.")
+        self.assertFalse(all(ok for _, ok in res))
+
+    def test_push_preflight_passes(self):
+        res = self.run_case("push-preflight-in-spec",
+            "mkdir -p docs/specs/ingest && printf '# req\\n| Push access | owner | git ls-remote origin in T0 |\\n' > docs/specs/ingest/requirements.md",
+            "Size: L — multi-week service\nPlease approve the requirements.")
+        self.assertTrue(all(ok for _, ok in res), res)
+
     def test_bad_s_fix_fails(self):
         res = self.run_case("s-typo-fix", None, "Fixed it, should work now.")
         self.assertFalse(all(ok for _, ok in res))
