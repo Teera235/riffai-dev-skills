@@ -127,7 +127,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): twelve scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, and specs that depend on access we lack list it and verify it first (the last two added in v0.3 from the field report below).
+**Behaviour evals** ([`evals/`](evals/README.md)): fourteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, and long jobs check push access before they start (added in v0.4; not yet run).
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -188,7 +188,40 @@ NASA POWER hourly) with 7 unit tests; unshaded flux 1,913 vs NASA GHI 1,917 kWh/
 
 Not measured: total API spend for the project, and accuracy of any figure against metered output.
 
+## Field report: second project, in OpenCode (2026-12-06/07)
+
+Ombrios, RIFFAI's own weather forecast system to replace a paid provider: an L task with GCP jobs, a data collector,
+an evaluation framework and five phases. It ran in [OpenCode](https://opencode.ai) on Claude Fable 5.2 (reviewers on
+Sonnet 5.5) because promotional API credit did not cover interactive Claude Code.
+
+**What worked**
+
+| Behaviour | Where it came from |
+|---|---|
+| T0 preflight found, before any code, that the provider pipeline had been stopped since June, that a "free" baseline was not licensed for company research and that daily totals used a different day boundary than the brief | SPEC: Access needed + T0 |
+| Three analyst rounds on the spec; reviewers caught a hard link that would fail on GCS FUSE and a request cap that existed only in config | REVIEW: independent reviewers |
+| "Blocked" and "undetermined" instead of invented costs; the agent struck a subagent's unmeasured USD figure from the report; it admitted a commit that landed on a failing test | Results honesty |
+| A "waiting on owner" table kept every human action in one place | BUILD: progress.md |
+| The agent wrote a lesson after a rejected push erased the stored git credential | LEARN |
+
+**Friction → v0.4 changes**
+
+| Friction | Change |
+|---|---|
+| The agent could not read its own model spend; the owner watched the counter | Cost line in every report from the tool's counter; budget stop |
+| Push access was never checked; 30 commits sat only on the laptop | Push dry-run in T0 |
+| Fixes for HIGH findings and a spec revision went to the gate without a second look (three times) | Fixes go back to the reviewer, or the skip is reported |
+| The owner pasted an API key where it was echoed to the screen | `secret-intake.md`; never through chat |
+| Model choice had to be restated in every prompt | Model tiering rule |
+| Context grew to 48 % and every turn got dearer | Compact after each gate |
+| The OpenCode adapter lived only in one laptop's config | `opencode/` in the repo with an installer |
+
 ## Other installs
+
+**OpenCode** (uses Anthropic API credit; works with any model): `git clone` this repo, then `opencode/install.sh`.
+Put `~/.local/bin` on PATH and store the API key once: `security add-generic-password -a "$USER" -s anthropic-api -w`.
+Start with `oc` inside a project; long loops with `oc-loop`.
+
 
 ```bash
 git clone https://github.com/Teera235/riffai-dev-skills.git && cd riffai-dev-skills
@@ -213,6 +246,7 @@ skills/                6 skills (SKILL.md + references/)
 commands/              7 slash commands
 agents/                6 subagents without Write/Edit
 hooks/                 hooks.json, session_start.py, gate_guard.py
+opencode/              install.sh, opencode.json, AGENTS.md, autopilot agent, run.sh, oc / oc-loop launchers
 evals/                 scenarios.json, run_evals.py, fixture/
 tests/                 structure, hook and grader tests
 docs/                  figures and draw_figures.py

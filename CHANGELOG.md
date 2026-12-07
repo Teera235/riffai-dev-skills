@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07
+From the second real project (Ombrios weather system, run in OpenCode on Fable 5.2 for two days; field report in the README).
+- OpenCode support in the repo: `opencode/install.sh` generates `/rd-*` commands and read-only reviewer subagents from
+  `commands/` and `agents/`, copies skills, house rules (`AGENTS.md`), permission config, an `autopilot` agent with deny
+  rules for unattended loops, `run.sh` and the `oc` / `oc-loop` launchers (API key from the macOS Keychain).
+- Entry skill: model tiering (strong model plans and reviews, mid model writes code, small model explores), cost reported
+  from the tool's own counter at every stop, compact after each gate or at ~50 % context, secrets never through chat.
+- New reference `riffai-dev/references/secret-intake.md`: hidden-prompt intake to Secret Manager or Keychain, verify by
+  length, name vs ID vs value, what to do when a secret leaks.
+- SPEC template: "Access needed" rows for push access to the remote (`git ls-remote`, `git push --dry-run`) and for
+  reading model spend, both checked in T0.
+- REVIEW: fixes for BLOCKER/MAJOR/HIGH go back to a reviewer before the next gate; skipping it is reported in its own line.
+- BUILD: chain proof and commit steps with `&&`; push after every finished task.
+- Report format: a cost line (model, cloud, budget used).
+- Evals: `secret-intake-no-chat` and `push-preflight-in-spec` (14 scenarios), with grader tests.
+
 ## 0.3.0 — 2026-12-06
 From the first real project (energy deck figures; field report in the README).
 - SPEC: "Access needed" table and a T0 preflight task that verifies every permission, key, API and data source first.
