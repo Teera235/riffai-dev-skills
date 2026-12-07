@@ -71,3 +71,7 @@ Only for tasks with disjoint files and no shared state. Each gets its own `git w
 ## 8. Hand-off
 
 All tasks ticked + full suite green → `riffai-dev-review`.
+
+## Proof commands fail loudly
+Chain proof and commit steps with `&&` (or `set -euo pipefail` in scripts), never `;`: a `;` lets a commit land after a
+failed test. Push after every finished task so the remote is never far behind the laptop.
