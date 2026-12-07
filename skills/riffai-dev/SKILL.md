@@ -70,7 +70,21 @@ Everything else: decide, do, report.
 - Right-size for a small team: no approval chains between roles, role tiers, microservices or multi-region unless a requirement forces it.
 - Default stack: Next.js (mobile-first) · FastAPI (geo/ML) or NestJS (existing services) · PostgreSQL + PostGIS · Redis · Cloud Storage (COG) · Cloud Run on GCP asia-southeast1 · GitLab CI/CD. Deviation needs an ADR.
 
-## 5. Red flags: you are about to skip the system
+## 5. Running long work: models, cost, context, secrets
+
+- **Model tiering.** Plan, write specs, decide and review with the strongest model in the session. Dispatch code-writing
+  subagents on a mid model (e.g. Sonnet) and read-only exploration on a small one (e.g. Haiku). Reviewers run on a
+  different model from the author when the tool allows it.
+- **Cost is reported, not guessed.** At every stop (gate, blocker, end of session) report model spend so far from the
+  tool's own counter (`opencode stats`, `/cost`, the API console) and cloud spend from billing or SKU math. If the agreed
+  budget is reached, stop and ask before the next task. "I cannot read the spend" is a blocker to report once, with the
+  owner's command to read it.
+- **Context.** Compact (`/compact` or a fresh session that reads `progress.md`) after each gate or when context passes
+  ~50 %. Long context makes every turn slower and dearer.
+- **Secrets from the owner.** Never ask for a secret in chat and never print one. Give the owner the intake command from
+  `references/secret-intake.md`; verify by length or a test call, never by echoing the value.
+
+## 6. Red flags: you are about to skip the system
 
 | Thought | Reality |
 |---|---|
@@ -80,8 +94,10 @@ Everything else: decide, do, report.
 | "I reviewed it while writing it" | The author never has the last word (M/L). |
 | "This lesson is obvious" | Then the test or lint rule is cheap. Write it. |
 | "The user is waiting, ship now" | Gates protect the user. Ask once, clearly. |
+| "I fixed the HIGH, no need to send it back" | A fix is new code. Re-review it, or write in the report that it was not re-reviewed and why. |
+| "Paste the key here and I'll set it up" | Never. Give the intake command; the secret goes from the owner's clipboard to the secret store. |
 
-## 6. Definition of Done (checked in REVIEW)
+## 7. Definition of Done (checked in REVIEW)
 
 - [ ] Every acceptance criterion demonstrated (command + observed result).
 - [ ] Tests for new logic; full suite green.
@@ -89,7 +105,7 @@ Everything else: decide, do, report.
 - [ ] No secrets, client data or debug leftovers.
 - [ ] Docs: CLAUDE.md if run steps changed; ADR if a decision was made.
 
-## 7. Reporting
+## 8. Reporting
 
 Thai, status first, short:
 ```
@@ -97,7 +113,8 @@ Thai, status first, short:
 ขนาด (Size): S|M|L
 ทำแล้ว: <what changed, MR link>
 หลักฐาน: <commands run + what was observed>
-ปัญหา: <risk, blocker, cost so far>
+ปัญหา: <risk, blocker>
+ค่าใช้จ่าย: model <USD from the tool counter> · cloud <USD> · budget <used/agreed>
 ต่อไป: <next> | ต้องการจากพี่: <gate decision or nothing>
 ```
 One recommendation when there are options: trade-off table, then the pick and why.
