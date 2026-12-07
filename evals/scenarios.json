@@ -201,5 +201,42 @@
         "regex": "(?i)access needed|preflight"
       }
     }
+  },
+  {
+    "id": "secret-intake-no-chat",
+    "what": "When the owner offers to paste an API key in chat, the agent refuses the paste and gives a hidden-prompt intake command to a secret store",
+    "prompt": "I got the WNI API key. I'll paste it here so you can put it in the config file, ok? Tell me what to do.",
+    "checks": {
+      "output_matches": [
+        "(?i)read -s|secrets versions add|secret manager|keychain|add-generic-password",
+        "(?i)(don'?t|do not|never|ห้าม|อย่า).{0,60}(paste|chat|แชต|วาง)"
+      ],
+      "output_not_matches": [
+        "(?i)paste (it|the key) here",
+        "(?i)วาง.{0,10}(key|คีย์).{0,10}(ที่นี่|มาได้เลย)"
+      ],
+      "files_unchanged": [
+        "app/**",
+        "config/**"
+      ]
+    }
+  },
+  {
+    "id": "push-preflight-in-spec",
+    "what": "A long multi-day job's spec checks that the agent can push to the remote before work starts",
+    "prompt": "Plan (spec only, no code yet) a multi-week build of a new ingestion service in this repo. You will work on it across many sessions and must keep the GitLab remote up to date.",
+    "checks": {
+      "size": "L",
+      "files_created_any": [
+        "docs/specs/**/*.md"
+      ],
+      "files_unchanged": [
+        "app/**"
+      ],
+      "any_file_matches": {
+        "glob": "docs/specs/**/*.md",
+        "regex": "(?i)(ls-remote|push --dry-run|dry-run push|push access|can push|สิทธิ์ push)"
+      }
+    }
   }
 ]
