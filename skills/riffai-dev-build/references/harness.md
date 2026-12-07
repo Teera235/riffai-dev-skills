@@ -98,6 +98,12 @@ done
 ```
 Edit the `ALLOWED` array to the project's real test and build commands. Anything not listed is refused in headless mode, and the agent records the refusal in progress.md; check it after the first iteration rather than after thirty.
 
+## OpenCode
+`opencode/install.sh` in this repo installs an `autopilot` agent (push, deploy, cloud spend, deletes and secret reads
+are denied, not asked, because nobody is there to answer) and `~/.config/opencode/riffai/run.sh`, which loops
+`opencode run --agent autopilot` and prints `opencode stats` every iteration. Copy it to `harness/run.sh`; the owner
+starts it with `oc-loop` in a separate terminal. A denied command is a human gate: the agent writes harness/STOP.md.
+
 ## Billing note
 Promotional API credit (e.g. a Team plan's monthly API credit) may cover the API and Agent SDK but not interactive
 Claude Code. Headless `claude -p` runs drew from it in practice; interactive sessions failed with "credit balance
