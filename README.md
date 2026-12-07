@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-222222?style=flat-square">
+  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
   <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
 </p>
@@ -14,6 +14,12 @@
   Size the task. Spec before code. Prove every claim. A reviewer that didn't write it. A human at the two gates that matter.<br>
   Every surprise becomes a test, a lint rule or a note the next task reads.
 </p>
+
+<p align="center"><img src="docs/images/flow.gif" alt="Animated diagram: the owner signs the spec, a task goes to the builder, tests and a fresh reviewer; one task fails review and goes back, its lesson goes to LEARN, then the work moves to dev and staging and waits for the owner to sign prod" width="100%"></p>
+
+<p align="center"><img src="docs/images/demo.gif" alt="Replay of a real agent session: size L, preflight finds two blockers, spec approved by the owner, a collector is built, a fresh reviewer finds a HIGH issue, the fix passes re-review, it ships to staging, and a lesson becomes a new rule" width="100%"></p>
+
+<p align="center"><sub>Top: how one task moves through the line. Bottom: a real L-size build, compressed and anonymized. Sources: <a href="docs/demo/README.md">docs/demo</a>.</sub></p>
 
 ---
 
@@ -119,6 +125,8 @@ The guard is a safety net for honest mistakes, not a security boundary: it only 
 
 A lesson is recorded only if, without it, someone working from the current code would plausibly repeat the mistake. It is then stored in the cheapest form that stops the repeat: a **test**, then a **lint/CI check**, then a **CLAUDE.md rule**, and only then a **lesson file** in `docs/lessons/` with an `applies_when` trigger. One lesson per run; `refresh` mode deletes lessons that are no longer true.
 
+<p align="center"><img src="docs/images/learn.gif" alt="Replay: three real mistakes climb the ladder; a hard link failure becomes a test, an unsourced cost guess and a lost git credential become notes, and the session-start hook shows them before the next task" width="100%"></p>
+
 <p align="center"><img src="docs/images/skill-graph.png" alt="skills and the repo files they read and write" width="100%"></p>
 
 The `session_start` hook lists every lesson's title and trigger at the start of each session, so the next task sees them before it plans.
@@ -216,6 +224,8 @@ Sonnet 5.5) because promotional API credit did not cover interactive Claude Code
 | Context grew to 48 % and every turn got dearer | Compact after each gate |
 | The OpenCode adapter lived only in one laptop's config | `opencode/` in the repo with an installer |
 
+<p align="center"><img src="docs/images/secret.gif" alt="Replay: an API key appears in a screenshot; the agent stops, the owner rotates the key, the new key is stored from the terminal without passing through chat, only its length is checked, and the rule becomes an eval" width="100%"></p>
+
 ## Other installs
 
 **OpenCode** (uses Anthropic API credit; works with any model): `git clone` this repo, then `opencode/install.sh`.
@@ -249,7 +259,7 @@ hooks/                 hooks.json, session_start.py, gate_guard.py
 opencode/              install.sh, opencode.json, AGENTS.md, autopilot agent, run.sh, oc / oc-loop launchers
 evals/                 scenarios.json, run_evals.py, fixture/
 tests/                 structure, hook and grader tests
-docs/                  figures and draw_figures.py
+docs/                  figures, demo GIFs and the scripts that draw them (docs/demo lists the GIF sources)
 install.sh             non-plugin install and packaging
 ```
 
