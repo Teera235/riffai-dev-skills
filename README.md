@@ -44,7 +44,7 @@ AI coding agents are fast and confident. On anything bigger than a small fix the
 | Builds everything at once, leaves a half-working repo | One task at a time, test first, a commit per task with only that task's files |
 | Grades its own work: "should work" | Iron law: no "done" without fresh evidence; independent reviewer agents |
 | Over-builds: approval chains, role tiers, microservices | Right-size checks in the spec and the spec analyst |
-| Pushes to main or deploys to prod on its own | A hook asks a human before pushes to main, prod deploys, terraform, destructive SQL |
+| Pushes to main or deploys to prod on its own | A hook asks a human before pushes to main, MR merges, prod deploys, terraform, destructive SQL |
 | Forgets last week's mistake | Lessons become tests or lint rules; a hook shows the rest at every session start |
 
 ## How it works
@@ -111,6 +111,7 @@ Every finding carries a severity and a failure scenario. No agent has Write or E
 The image is built once, tagged with the commit SHA and promoted unchanged. Migrations go expand → migrate → contract with a tested down step, and every MR carries its rollback commands ([template](skills/riffai-dev-ship/references/mr-template.md)). The `gate_guard` hook backs this up: it asks a human before
 
 - any push to `main`/`master`, including a bare `git push` while `main` is checked out, and any force push (`--force`, `-f`, `+branch`)
+- merging an MR or PR from the CLI or API (`glab mr merge`, `gh pr merge`), with a reminder to confirm the pipeline succeeded
 - Cloud Run, App Engine, Functions or Kubernetes changes that target prod (`prod`, `production` or `prd` as a word, so `product-api` is not caught)
 - `terraform apply` / `destroy`, production migrations
 - `DROP`/`TRUNCATE`, `DELETE` without `WHERE` (schema-qualified or quoted), bucket deletion, `bq rm`, Cloud SQL deletes

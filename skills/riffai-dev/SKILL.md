@@ -127,6 +127,7 @@ Thai, status first, short:
 ปัญหา: <risk, blocker>
 ค่าใช้จ่าย: model <USD from the tool counter> · cloud <USD> · budget <used/agreed>
 จับได้ที่ (M/L): <event_tally.py: caught at … · stops …>
+LEARN: <test | lint | rule | lesson: where> | ไม่มี lesson: <why>   (every fix after a defect, hang or crash)
 ต่อไป: <next> | ต้องการจากพี่: <gate decision or nothing>
 ```
 One recommendation when there are options: trade-off table, then the pick and why.

@@ -11,6 +11,8 @@ Part of `riffai-dev`. Input: reviewed, approved change. Output: change running a
 
 - Branches `feat/…`, `fix/…`, `chore/…` from `main`. Production deploys only from `main`.
 - One MR per feature, small. Template: `references/mr-template.md`. Title = what changes for the user.
+- Merge only after the MR's own pipeline has finished with success (`glab ci status -b <branch>` or the API), even with
+  the owner's yes; "pending" is not green. The guard hook asks before `glab mr merge` / `gh pr merge` as a backstop.
 
 ## 2. CI pipeline (minimum)
 

@@ -101,6 +101,17 @@ class GateGuard(unittest.TestCase):
         self.assertEqual(run("gate_guard.py", "not json").strip(), "")
 
 
+class MergeGate(unittest.TestCase):
+    def test_mr_merge_asks(self):
+        for cmd in ["glab mr merge 7", "gh pr merge 1 --squash", "gh api -X PUT repos/a/b/pulls/1/merge",
+                    "curl -X PUT https://gitlab.example/api/v4/projects/48/merge_requests/7/merge"]:
+            self.assertIn("pipeline", guard(cmd) or "", cmd)
+
+    def test_reading_an_mr_passes(self):
+        for cmd in ["glab mr view 7", "gh pr view 1", "glab ci status -b feat/x"]:
+            self.assertIsNone(guard(cmd), cmd)
+
+
 class SessionStart(unittest.TestCase):
     def context(self, project: Path) -> str:
         out = json.loads(run("session_start.py", env={"CLAUDE_PROJECT_DIR": str(project)}))

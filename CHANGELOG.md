@@ -20,7 +20,21 @@ From feedback on the v0.4 posts: "a test command can exit 0 after running nothin
 - Re-size mid-task: an S task that needs a schema, public API, dependency or infra change, or grows past ~3 files /
   ~150 lines, stops and becomes M (`STOP reason=scope-change`); BUILD checks `git diff --stat` before each commit.
   Bundled requests do the small part and size the big part separately; unrequested tidy-ups become follow-ups.
-- Eval `s-task-scope-creep` (16 scenarios) and tests for the tally (52 tests).
+- Eval `s-task-scope-creep` (16 scenarios) and tests for the tally.
+- From field reviews of two mining projects (platform v1, size L; river monitor, size M), each written by the agent
+  from its own repo evidence:
+  - `riffai-dev-build/scripts/check_tasks.py` (lint): fails on a task ticked while its note says the proof was not
+    run or is pending (`[~]` marks code done, proof pending), and on tasks ticked while T0 is open. BUILD runs it at
+    session start; the compliance reviewer treats an error as FAIL. (Platform: T1 to T31 built before T0; T20 ticked
+    with its proof "not run".)
+  - `gate_guard` asks before `glab mr merge`, `gh pr merge` and the merge APIs; SHIP merges only after the MR pipeline
+    finished with success. (River monitor: merged while the pipeline was pending.)
+  - "Access needed" rows are per identity × action; T0 checks that the code has a company remote. (Platform: IAM
+    gaps per service account found only in the live run; river monitor: two days of commits with no remote.)
+  - BUILD: one source of truth or a contract test for rules two components enforce (platform: three escaped
+    defects from copied cost and CLI rules); one task per commit, a reason past ~400 lines; local proofs allowed when
+    marked `local` with pasted output; every M/L keeps a `progress.md`.
+  - Reports end with a LEARN line: the form chosen or why there is no lesson.
 - Design principle 2 now says the command log is evidence and the conversation is the builder explaining itself.
 
 ## 0.4.0 — 2026-12-07
