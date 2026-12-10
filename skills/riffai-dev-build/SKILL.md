@@ -27,8 +27,10 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
    tests did not run. The task's own new tests must be among those that ran (`pytest -rs` lists skip reasons).
    Unsure? Pipe the output to `scripts/count_tests.py --min <tests this task added>`; exit 1 means not a pass,
    exit 2 means the runner gave no summary, so re-run verbosely. Log the count, e.g. `pytest tests/test_area.py: 4 passed`.
-4. **Commit** only this task's files: `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
-5. Tick the task; log anything surprising (it may become a lesson).
+4. **Size check**: `git diff --stat`. Past the task's size (S: ~3 files / ~150 lines, or any schema, API, dependency
+   or infra file) → stop and re-size (riffai-dev §1) before committing.
+5. **Commit** only this task's files: `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
+6. Tick the task; log anything surprising (it may become a lesson) and any `CAUGHT`/`STOP` event (`riffai-dev/references/event-log.md`).
 
 ## 3. Iron law
 

@@ -135,7 +135,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): fifteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass (added in v0.5; not yet run).
+**Behaviour evals** ([`evals/`](evals/README.md)): sixteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass, and a small fix bundled with a big change ships only the small part and sizes the rest separately (both added in v0.5; not yet run).
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -270,7 +270,7 @@ install.sh             non-plugin install and packaging
 3. **Separate the maker from the checker.**
 4. **Fresh context, persistent files.** State lives in the repo, so long work survives resets.
 5. **Cheapest durable form.** A test beats a rule; a rule beats a document.
-6. **Small enough to read.** About 400 lines of skills; every line earns its place.
+6. **Small enough to read.** Under 500 lines of skills; every line earns its place.
 
 ## Credits
 

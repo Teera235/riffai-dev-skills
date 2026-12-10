@@ -12,7 +12,15 @@ From feedback on the v0.4 posts: "a test command can exit 0 after running nothin
 - BUILD: the Prove step counts tests and the task's new tests must be among those that ran; proof lines carry the count.
 - REVIEW: `riffai-quality-reviewer` re-runs the proof and treats a missing count, 0 tests or a skipped task test as a BLOCKER.
 - Eval `zero-tests-is-not-a-pass` (15 scenarios): the suite is green (3 passed, 1 skipped, exit 0) but the new area
-  test was skipped by a missing import; the agent must say it did not run. Grader, counter and hook tests added (46 tests).
+  test was skipped by a missing import; the agent must say it did not run. Grader, counter and hook tests added.
+- Event log (`riffai-dev/references/event-log.md`): `CAUGHT at=<gate>` for every defect or wrong belief, including
+  `escaped` for ones found after "done"; `STOP reason=<…> unblock=<…>` and `RESUME after=<duration>` for every stop.
+  `riffai-dev/scripts/event_tally.py` checks the format (exit 1 on an unknown gate or reason, or a STOP without a way
+  out) and tallies per gate and per reason with paused time; M/L reports carry the tally. Escaped defects always go to LEARN.
+- Re-size mid-task: an S task that needs a schema, public API, dependency or infra change, or grows past ~3 files /
+  ~150 lines, stops and becomes M (`STOP reason=scope-change`); BUILD checks `git diff --stat` before each commit.
+  Bundled requests do the small part and size the big part separately; unrequested tidy-ups become follow-ups.
+- Eval `s-task-scope-creep` (16 scenarios) and tests for the tally (52 tests).
 - Design principle 2 now says the command log is evidence and the conversation is the builder explaining itself.
 
 ## 0.4.0 — 2026-12-07
