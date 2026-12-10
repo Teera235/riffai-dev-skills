@@ -6,7 +6,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
   <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
-  <img alt="6 skills, 7 commands, 6 agents, 2 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%202%20hooks-222222?style=flat-square">
+  <img alt="6 skills, 7 commands, 6 agents, 3 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%203%20hooks-222222?style=flat-square">
 </p>
 
 <p align="center">
@@ -135,7 +135,7 @@ The `session_start` hook lists every lesson's title and trigger at the start of 
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): fourteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, and long jobs check push access before they start (added in v0.4; not yet run).
+**Behaviour evals** ([`evals/`](evals/README.md)): fifteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass (added in v0.5; not yet run).
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -255,7 +255,7 @@ The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit `s
 skills/                6 skills (SKILL.md + references/)
 commands/              7 slash commands
 agents/                6 subagents without Write/Edit
-hooks/                 hooks.json, session_start.py, gate_guard.py
+hooks/                 hooks.json, session_start.py, gate_guard.py, test_count_guard.py
 opencode/              install.sh, opencode.json, AGENTS.md, autopilot agent, run.sh, oc / oc-loop launchers
 evals/                 scenarios.json, run_evals.py, fixture/
 tests/                 structure, hook and grader tests
@@ -266,7 +266,7 @@ install.sh             non-plugin install and packaging
 ## Design principles
 
 1. **Ceremony scales with risk; approval never disappears.**
-2. **Evidence over claims.** "Done" means a command was run and its output read.
+2. **Evidence over claims.** "Done" means a command was run and its output read, including how many tests it actually ran. The command log is evidence; the conversation is the builder explaining itself.
 3. **Separate the maker from the checker.**
 4. **Fresh context, persistent files.** State lives in the repo, so long work survives resets.
 5. **Cheapest durable form.** A test beats a rule; a rule beats a document.

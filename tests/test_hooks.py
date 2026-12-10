@@ -129,3 +129,40 @@ class SessionStart(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def count_guard(command: str, output: str, **env) -> dict | None:
+    payload = {"tool_name": "Bash", "tool_input": {"command": command},
+               "tool_response": {"stdout": output, "stderr": ""}}
+    out = run("test_count_guard.py", json.dumps(payload), env)
+    return json.loads(out) if out.strip() else None
+
+
+class TestCountGuard(unittest.TestCase):
+    def test_zero_tests_is_blocked(self):
+        res = count_guard("python -m pytest -q tests/test_area.py", "s\n1 skipped in 0.00s\n")
+        self.assertEqual(res["decision"], "block")
+        self.assertIn("ran 0", res["reason"])
+
+    def test_unittest_all_skipped_exit_zero_is_blocked(self):
+        res = count_guard("python3 -m unittest discover", "Ran 2 tests in 0.000s\n\nOK (skipped=2)\n")
+        self.assertEqual(res["decision"], "block")
+
+    def test_skipped_tests_get_a_note(self):
+        res = count_guard("pytest -q", "3 passed, 1 skipped in 0.71s")
+        self.assertIn("skipped", res["hookSpecificOutput"]["additionalContext"])
+
+    def test_clean_pass_is_silent(self):
+        self.assertIsNone(count_guard("npm test", "Tests:       3 passed, 3 total"))
+
+    def test_non_test_command_is_silent(self):
+        self.assertIsNone(count_guard("ls -la", "1 skipped in 0.00s"))
+
+    def test_unknown_output_is_silent(self):
+        self.assertIsNone(count_guard("go test ./...", "ok  \texample.com/a\t0.12s"))
+
+    def test_off_switch(self):
+        self.assertIsNone(count_guard("pytest", "1 skipped in 0.0s", RIFFAI_DEV_TESTCOUNT="off"))
+
+    def test_bad_stdin_is_silent(self):
+        self.assertEqual(run("test_count_guard.py", "not json").strip(), "")

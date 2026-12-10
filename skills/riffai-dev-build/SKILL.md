@@ -22,7 +22,11 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
    No sensible automated test (pure styling, infra or config, a one-off script)? Say so in one line, name the
    proof that replaces it (screenshot at 375 px, `terraform plan` output, a dry run), and never write a test that only asserts the code exists.
 2. **Green**: smallest change that passes, following existing patterns.
-3. **Prove**: run the task's proof command and the related suite. Read the output, check the exit code.
+3. **Prove**: run the task's proof command and the related suite. Read the output, check the exit code, and
+   **count the tests that ran**: an exit code of 0 after 0 tests is not proof. Skipped, deselected or uncollected
+   tests did not run. The task's own new tests must be among those that ran (`pytest -rs` lists skip reasons).
+   Unsure? Pipe the output to `scripts/count_tests.py --min <tests this task added>`; exit 1 means not a pass,
+   exit 2 means the runner gave no summary, so re-run verbosely. Log the count, e.g. `pytest tests/test_area.py: 4 passed`.
 4. **Commit** only this task's files: `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
 5. Tick the task; log anything surprising (it may become a lesson).
 
@@ -38,6 +42,7 @@ NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
 | "Test is hard to write, skip it" | Hard to test = hard to use. Simplify the design. |
 | "I'll clean up later" | Later never comes; clean before commit. |
 | "Subagent said it passed" | Check the diff and rerun the proof yourself. |
+| "Exit 0, tests pass" | How many ran? 0 ran, or the new test was skipped, is not a pass. |
 | "Just one more change before testing" | One change, one check. |
 
 ## 4. Code rules

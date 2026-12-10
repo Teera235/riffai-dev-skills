@@ -17,6 +17,7 @@ started: 2026-12-05
 ---
 2026-12-05 | AC-1 | add POST /plots | pytest tests/test_plots.py: 6 passed | next AC-2
 ```
+The proof column always carries the number of tests that ran. "tests pass" with no count is not a proof line.
 
 ## harness/budget.md
 ```markdown
