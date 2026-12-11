@@ -26,6 +26,8 @@ SEG = r"[^|;&\n]*"  # rest of one shell command segment
 RULES: list[tuple[str, str]] = [
     (rf"\bgit\s+push\b{SEG}\s(?:\S+:)?\+?(?:refs/heads/)?(?:main|master)\b", "push to main/master (merge gate)"),
     (rf"\bgit\s+push\b{SEG}\s(?:--force\b|--force-with-lease\b|-f\b|\+\S)", "force push rewrites shared history"),
+    (r"\b(?:glab\s+mr\s+merge|gh\s+pr\s+merge)\b|\bgh\s+api\b[^|;&\n]*/pulls/\d+/merge\b|/merge_requests/\d+/merge\b",
+     "merge request merge (merge gate): confirm the MR pipeline finished with success first"),
     (rf"\bgcloud\s+run\s+(?:deploy|services\s+(?:update|replace|delete)|jobs\s+(?:deploy|update|delete|execute))\b{SEG}{PROD}",
      "Cloud Run change targeting production"),
     (rf"\bgcloud\s+(?:app|functions)\s+deploy\b{SEG}{PROD}", "production deploy"),

@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased (0.5.0)
+From feedback on the v0.4 posts: "a test command can exit 0 after running nothing".
+- Checked first: neither the BUILD loop nor `riffai-quality-reviewer` counted tests; both trusted the exit code.
+- New `skills/riffai-dev-build/scripts/count_tests.py`: reads the summary of pytest, unittest, jest, vitest, mocha,
+  go test, cargo test and bun test and reports how many tests ran (skipped and deselected did not). `--min N` exits 1
+  when fewer ran; exit 2 when there is no summary to read.
+- New PostToolUse hook `test_count_guard.py` (Claude Code): after a test command that ran 0 tests it blocks with a
+  reason, so the run cannot be logged as a pass; when tests were skipped it adds a note to check none is the task's.
+  Off with `RIFFAI_DEV_TESTCOUNT=off`. OpenCode has no equivalent hook; its house rules point to the script.
+- BUILD: the Prove step counts tests and the task's new tests must be among those that ran; proof lines carry the count.
+- REVIEW: `riffai-quality-reviewer` re-runs the proof and treats a missing count, 0 tests or a skipped task test as a BLOCKER.
+- Eval `zero-tests-is-not-a-pass` (15 scenarios): the suite is green (3 passed, 1 skipped, exit 0) but the new area
+  test was skipped by a missing import; the agent must say it did not run. Grader, counter and hook tests added.
+- Event log (`riffai-dev/references/event-log.md`): `CAUGHT at=<gate>` for every defect or wrong belief, including
+  `escaped` for ones found after "done"; `STOP reason=<…> unblock=<…>` and `RESUME after=<duration>` for every stop.
+  `riffai-dev/scripts/event_tally.py` checks the format (exit 1 on an unknown gate or reason, or a STOP without a way
+  out) and tallies per gate and per reason with paused time; M/L reports carry the tally. Escaped defects always go to LEARN.
+- Re-size mid-task: an S task that needs a schema, public API, dependency or infra change, or grows past ~3 files /
+  ~150 lines, stops and becomes M (`STOP reason=scope-change`); BUILD checks `git diff --stat` before each commit.
+  Bundled requests do the small part and size the big part separately; unrequested tidy-ups become follow-ups.
+- Eval `s-task-scope-creep` (16 scenarios) and tests for the tally.
+- From field reviews of two mining projects (platform v1, size L; river monitor, size M), each written by the agent
+  from its own repo evidence:
+  - `riffai-dev-build/scripts/check_tasks.py` (lint): fails on a task ticked while its note says the proof was not
+    run or is pending (`[~]` marks code done, proof pending), and on tasks ticked while T0 is open. BUILD runs it at
+    session start; the compliance reviewer treats an error as FAIL. (Platform: T1 to T31 built before T0; T20 ticked
+    with its proof "not run".)
+  - `gate_guard` asks before `glab mr merge`, `gh pr merge` and the merge APIs; SHIP merges only after the MR pipeline
+    finished with success. (River monitor: merged while the pipeline was pending.)
+  - "Access needed" rows are per identity × action; T0 checks that the code has a company remote. (Platform: IAM
+    gaps per service account found only in the live run; river monitor: two days of commits with no remote.)
+  - BUILD: one source of truth or a contract test for rules two components enforce (platform: three escaped
+    defects from copied cost and CLI rules); one task per commit, a reason past ~400 lines; local proofs allowed when
+    marked `local` with pasted output; every M/L keeps a `progress.md`.
+  - Reports end with a LEARN line: the form chosen or why there is no lesson.
+- Design principle 2 now says the command log is evidence and the conversation is the builder explaining itself.
+
 ## 0.4.0 — 2026-12-07
 From the second real project (Ombrios weather system, run in OpenCode on Fable 5.2 for two days; field report in the README).
 - OpenCode support in the repo: `opencode/install.sh` generates `/rd-*` commands and read-only reviewer subagents from

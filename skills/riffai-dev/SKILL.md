@@ -41,6 +41,13 @@ Open every task with one line: `Size: S|M|L — <reason>`.
 
 When unsure, pick the bigger size. A bug fix is S unless the root cause spans components.
 
+**Re-size when the work grows.** Check the size again the moment a task needs something its size excludes: for S, a
+schema or migration change, a change to a public API or response shape, a new dependency, infra, or a diff past ~3
+files / ~150 lines; for M, a second component. Then stop, log `STOP | reason=scope-change`, report
+`Size: S → M — <trigger>` and take the bigger path (spec, approval). A request that bundles a small fix with a big
+change ("while you're in there, also…"): do the small part, size the big part on its own. Work nobody asked for
+(tidy-ups, renames, upgrades) goes under ต่อไป as a follow-up, not into this diff.
+
 ## 2. Before anything: read what the repo already knows
 
 `CLAUDE.md` · `docs/lessons/` (or legacy `docs/lessons.md`) entries that match the area · ADRs that touch it · related specs. Cite any lesson you apply ("applying lessons/2026-12-05-cloud-run-timeout"). Don't relearn what is written.
@@ -81,6 +88,9 @@ Everything else: decide, do, report.
   owner's command to read it.
 - **Context.** Compact (`/compact` or a fresh session that reads `progress.md`) after each gate or when context passes
   ~50 %. Long context makes every turn slower and dearer.
+- **Event log.** Every stop gets a `STOP` line (reason, unblock) and every defect or wrong belief a `CAUGHT` line
+  (which gate found it) in the progress file, as it happens; format and tally script in `references/event-log.md`.
+  M/L final reports carry the tally.
 - **Secrets from the owner.** Never ask for a secret in chat and never print one. Give the owner the intake command from
   `references/secret-intake.md`; verify by length or a test call, never by echoing the value.
 
@@ -95,6 +105,7 @@ Everything else: decide, do, report.
 | "This lesson is obvious" | Then the test or lint rule is cheap. Write it. |
 | "The user is waiting, ship now" | Gates protect the user. Ask once, clearly. |
 | "I fixed the HIGH, no need to send it back" | A fix is new code. Re-review it, or write in the report that it was not re-reviewed and why. |
+| "While I'm in here I'll also tidy…" | Not asked for. List it as a follow-up; a diff that outgrows its size is a new task. |
 | "Paste the key here and I'll set it up" | Never. Give the intake command; the secret goes from the owner's clipboard to the secret store. |
 
 ## 7. Definition of Done (checked in REVIEW)
@@ -115,6 +126,8 @@ Thai, status first, short:
 หลักฐาน: <commands run + what was observed>
 ปัญหา: <risk, blocker>
 ค่าใช้จ่าย: model <USD from the tool counter> · cloud <USD> · budget <used/agreed>
+จับได้ที่ (M/L): <event_tally.py: caught at … · stops …>
+LEARN: <test | lint | rule | lesson: where> | ไม่มี lesson: <why>   (every fix after a defect, hang or crash)
 ต่อไป: <next> | ต้องการจากพี่: <gate decision or nothing>
 ```
 One recommendation when there are options: trade-off table, then the pick and why.

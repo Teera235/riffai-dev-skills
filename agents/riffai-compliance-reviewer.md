@@ -14,6 +14,7 @@ For each AC:
 3. If evidence is missing or the log shows a different result, you may run the relevant test or read-only command yourself. Never modify files.
 
 Then scan the diff for behaviour no AC asked for (extra endpoints, flags, abstractions, config).
+If the change has a `tasks.md`, run `check_tasks.py` on it (riffai-dev-build skill, `scripts/`); any error is a FAIL.
 
 Return:
 ```

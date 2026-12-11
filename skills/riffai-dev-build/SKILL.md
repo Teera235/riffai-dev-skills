@@ -11,9 +11,12 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
 
 1. `git status`, `git log --oneline -10`, read `tasks.md` (or `harness/progress.md`).
 2. Run the start + smoke check (CLAUDE.md or `harness/init.sh`). Broken → fixing it is the first task.
-3. Pick the next unchecked task. Exactly one. If T0 (preflight) is unchecked, it goes first.
-4. Runs longer than ~10 minutes (headless `claude -p`, figure batches, data jobs): append one line per finished
-   task to `progress.md` (time, task, result, cost so far) so the owner can follow without reading the terminal.
+3. Pick the next unchecked task. Exactly one. If T0 (preflight) is unchecked, it goes first and no other task
+   starts until it is ticked. `scripts/check_tasks.py <tasks.md>` must print `ok` (it fails on tasks ticked before T0
+   and on ticked tasks whose note says the proof was not run; use `[~]` for code done, proof pending).
+4. Every M/L task keeps a `progress.md` next to its spec (or `harness/progress.md`): one line per finished task (time,
+   task, result, cost so far) plus the event lines (`STOP`, `CAUGHT`). It is how the owner and the next session
+   follow the work, and where cost and stop reasons are read from.
 5. The spec is frozen during a run. Changes arrive as the next instruction (`--continue "..."`), then re-read.
 
 ## 2. Task loop
@@ -22,9 +25,17 @@ Part of `riffai-dev`. Input: approved spec/tasks (or a one-line plan for S). Out
    No sensible automated test (pure styling, infra or config, a one-off script)? Say so in one line, name the
    proof that replaces it (screenshot at 375 px, `terraform plan` output, a dry run), and never write a test that only asserts the code exists.
 2. **Green**: smallest change that passes, following existing patterns.
-3. **Prove**: run the task's proof command and the related suite. Read the output, check the exit code.
-4. **Commit** only this task's files: `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
-5. Tick the task; log anything surprising (it may become a lesson).
+3. **Prove**: run the task's proof command and the related suite. Read the output, check the exit code, and
+   A proof that cannot run in CI (no runner, browser tests not in the pipeline) may run locally: paste the command
+   and its output into the task note, marked `local`. **Count the tests that ran**: an exit code of 0 after 0 tests is not proof. Skipped, deselected or uncollected
+   tests did not run. The task's own new tests must be among those that ran (`pytest -rs` lists skip reasons).
+   Unsure? Pipe the output to `scripts/count_tests.py --min <tests this task added>`; exit 1 means not a pass,
+   exit 2 means the runner gave no summary, so re-run verbosely. Log the count, e.g. `pytest tests/test_area.py: 4 passed`.
+4. **Size check**: `git diff --stat`. Past the task's size (S: ~3 files / ~150 lines, or any schema, API, dependency
+   or infra file) → stop and re-size (riffai-dev §1) before committing.
+5. **Commit** one task, only its files (several tasks or a redesign in one commit cannot be reviewed or reverted;
+   past ~400 changed lines, say why in the commit message): `git add <files>` then `git commit -m "<type>(<scope>): <what> [T3]"`. Never `git add -A` / bare `git commit` over a dirty tree you didn't create.
+6. Tick the task; log anything surprising (it may become a lesson) and any `CAUGHT`/`STOP` event (`riffai-dev/references/event-log.md`).
 
 ## 3. Iron law
 
@@ -38,6 +49,7 @@ NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
 | "Test is hard to write, skip it" | Hard to test = hard to use. Simplify the design. |
 | "I'll clean up later" | Later never comes; clean before commit. |
 | "Subagent said it passed" | Check the diff and rerun the proof yourself. |
+| "Exit 0, tests pass" | How many ran? 0 ran, or the new test was skipped, is not a pass. |
 | "Just one more change before testing" | One change, one check. |
 
 ## 4. Code rules
@@ -45,6 +57,9 @@ NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
 - English only; type hints / TS strict; config in env or YAML; no hard-coded project IDs, keys or paths.
 - Geo: explicit CRS on every layer; store EPSG:4326, measure in UTM; document nodata, scale, offset; unit-test geo functions on tiny synthetic inputs.
 - Pipelines idempotent; write to temp then swap; log row counts; fail loudly on empty output.
+- One source of truth for a rule two components enforce (a cost cap, a time limit, a CLI contract): import or call
+  the owner's function, or add a contract test that feeds both the same inputs. Two copies drift (first platform:
+  three escaped defects, one per copy).
 - New dependency → reason in the commit message. Never commit data, notebook outputs, `.env`, client AOIs.
 
 ## 5. Debugging protocol

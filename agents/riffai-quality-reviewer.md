@@ -11,6 +11,8 @@ Inputs: the diff (`git diff <base>...HEAD`), the spec ACs, the verification log.
 Check, in order of cost-if-missed:
 1. **Correctness**: edge cases, error paths, null/empty inputs, timezones, off-by-one, concurrency, retries.
 2. **Tests**: do they exercise the ACs and the failure paths, or only the happy path? Would they fail if the code were wrong?
+   Re-run the proof command yourself and count what ran: a verification-log line without a test count, a count of 0,
+   or a task test that was skipped or deselected is a BLOCKER ("claimed pass, nothing ran"), whatever the exit code.
 3. **Simplicity**: dead code, duplication, single-use abstractions, speculative generality, config nobody sets.
 4. **Conventions**: does it follow the patterns already in the repo (naming, errors, logging, config)?
 5. **Readability**: names, function size, comments where intent is not obvious.
