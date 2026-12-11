@@ -7,7 +7,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILLS=(riffai-dev riffai-dev-spec riffai-dev-build riffai-dev-review riffai-dev-ship riffai-dev-learn)
+SKILLS=(riffai-dev riffai-dev-spec riffai-dev-build riffai-dev-review riffai-dev-ship riffai-dev-learn riffai-dev-env)
 MARK="<!-- riffai-dev -->"
 
 case "${1:-}" in

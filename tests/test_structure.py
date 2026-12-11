@@ -43,8 +43,8 @@ class PluginManifest(unittest.TestCase):
 class Skills(unittest.TestCase):
     skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
 
-    def test_six_skills(self):
-        self.assertEqual(len(self.skills), 6)
+    def test_seven_skills(self):
+        self.assertEqual(len(self.skills), 7)
 
     def test_frontmatter_and_budget(self):
         for path in self.skills:
@@ -82,7 +82,7 @@ class AgentsAndCommands(unittest.TestCase):
     def test_commands(self):
         commands = sorted((ROOT / "commands").glob("*.md"))
         self.assertEqual({p.stem for p in commands},
-                         {"dev", "spec", "build", "review", "ship", "learn", "autopilot"})
+                         {"dev", "spec", "build", "review", "ship", "learn", "autopilot", "setup", "new-project"})
         for path in commands:
             self.assertTrue(frontmatter(path).get("description"), path)
             self.assertIn("$ARGUMENTS", path.read_text(), path)

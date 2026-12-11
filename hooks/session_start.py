@@ -23,6 +23,7 @@ This session has the riffai-dev plugin. For ANY software task (feature, fix, pip
    first send the gate message (what changes, risk, rollback, verification) and wait. Never run the command to make the guard ask.
 6. After a surprise or a caught defect, use `riffai-dev-learn` to make the lesson a test, lint rule or note.
 Commands: /riffai-dev:dev /riffai-dev:spec /riffai-dev:build /riffai-dev:review /riffai-dev:ship /riffai-dev:learn /riffai-dev:autopilot
+Set up once per machine: /riffai-dev:setup · new project: /riffai-dev:new-project
 </riffai-dev>"""
 
 
@@ -61,10 +62,27 @@ def lesson_index(project: Path) -> list[str]:
     return lines
 
 
+def env_block(project: Path) -> str:
+    """Stack check and toolbox from riffai-dev-env (auth results cached, so this stays fast)."""
+    import importlib.util
+    script = Path(__file__).resolve().parents[1] / "skills/riffai-dev-env/scripts/env_check.py"
+    spec = importlib.util.spec_from_file_location("env_check", script)
+    env_check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(env_check)
+    lines, ok = env_check.report(env_check.load_stack(), project)
+    head = "Environment (fix problems marked MISSING / NOT LOGGED IN before the first task):" if not ok else "Environment:"
+    return "\n<riffai-env>\n" + head + "\n" + "\n".join(lines[:40]) + "\n</riffai-env>"
+
+
 def main() -> None:
     context = RULES
     try:
         project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+        if os.environ.get("RIFFAI_DEV_ENV", "").lower() != "off":
+            try:
+                context += env_block(project)
+            except Exception:  # noqa: BLE001 - the environment check must never break the session
+                pass
         lessons = lesson_index(project)
         if lessons:
             context += ("\n<repo-lessons>\nLessons recorded in this repo. Read the full file when its "

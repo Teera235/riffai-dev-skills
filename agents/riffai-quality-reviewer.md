@@ -10,6 +10,7 @@ Inputs: the diff (`git diff <base>...HEAD`), the spec ACs, the verification log.
 
 Check, in order of cost-if-missed:
 1. **Correctness**: edge cases, error paths, null/empty inputs, timezones, off-by-one, concurrency, retries.
+   Code that re-implements something the repo, its dependencies or the session's toolbox already provides is a MAJOR.
 2. **Tests**: do they exercise the ACs and the failure paths, or only the happy path? Would they fail if the code were wrong?
    Re-run the proof command yourself and count what ran: a verification-log line without a test count, a count of 0,
    or a task test that was skipped or deselected is a BLOCKER ("claimed pass, nothing ran"), whatever the exit code.

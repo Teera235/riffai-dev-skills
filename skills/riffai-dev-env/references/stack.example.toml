@@ -1,0 +1,55 @@
+# riffai-dev stack: copy to ~/.config/riffai-dev/stack.toml (once per machine; /rd-setup writes it for you).
+# Names and IDs only. Never put a key, token or password here: credentials stay in gcloud, glab's keyring,
+# the macOS Keychain or Secret Manager. Format: a TOML subset (sections, "strings", numbers, true/false, ["lists"]).
+
+[owner]
+name = "Your Name"
+company = "acme"                          # used in resource names
+work_account = "you@company.org"         # the account gcloud should use on the Mac
+
+[agent]
+runs_on = "mac"                          # mac | vm   (which machine this file is for)
+vm_name = "dev-agent-1"
+vm_zone = "asia-southeast1-b"
+heavy_compute = "cloud"                  # where long jobs run: cloud | local
+
+[gcp]
+org_id = ""
+billing_account = ""
+default_region = "asia-southeast1"
+dev_projects = ["my-dev-project"]
+prod_projects = ["my-prod-project"]      # the agent never deploys here without the owner's yes
+agent_account = "dev-agent@my-dev-project.iam.gserviceaccount.com"   # the identity the agent uses on the VM
+name_pattern = "{company}-{project}-{purpose}"                        # buckets, service accounts, secrets
+budget_currency = "THB"
+default_budget = 3500
+budget_alerts = [30, 90, 100]
+
+[gitlab]
+host = "gitlab.example.com"
+group = "rnd"
+default_branch = "main"
+auth = "glab"                            # token lives in glab's keyring, never in a repo
+
+[github]
+check = false                            # personal repos only; company code goes to GitLab
+
+[ops]
+contact = "Ops (name)"
+asks_via = "LINE"                        # how access requests reach Ops
+
+[tools]
+required = ["git", "gcloud", "glab", "python3", "uv", "rg", "jq", "duckdb", "gdalinfo", "docker"]
+
+[toolbox]
+# job = "tool first — why (fallback)". Shown at every session start. LEARN adds lines when the owner says "use X".
+gitlab = "glab (MR, CI status, API) — keyring auth, no tokens in curl commands"
+gcp = "gcloud / gsutil / bq — use --format=json and parse, never scrape tables"
+big_tables = "duckdb or polars — not pandas loops; duckdb reads parquet/csv/GCS directly"
+rasters = "GDAL / rasterio, COG + windowed reads — never load a whole scene into memory"
+vectors = "duckdb spatial or geopandas — explicit CRS, measure in UTM"
+browser = "Playwright MCP — real clicks and screenshots instead of guessing a page"
+docs_sheets = "Google Workspace MCP — read/write Docs and Sheets instead of exporting files"
+heavy_jobs = "the project's cloud job runner (Cloud Run job / Batch) — nothing long on the laptop"
+search_code = "rg — fast, respects .gitignore"
+json = "jq"

@@ -6,7 +6,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
   <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
-  <img alt="6 skills, 7 commands, 6 agents, 3 hooks" src="https://img.shields.io/badge/6%20skills%2C%207%20commands%2C%206%20agents%2C%203%20hooks-222222?style=flat-square">
+  <img alt="7 skills, 9 commands, 6 agents, 3 hooks" src="https://img.shields.io/badge/7%20skills%2C%209%20commands%2C%206%20agents%2C%203%20hooks-222222?style=flat-square">
 </p>
 
 <p align="center">
@@ -132,11 +132,27 @@ A lesson is recorded only if, without it, someone working from the current code 
 
 The `session_start` hook lists every lesson's title and trigger at the start of each session, so the next task sees them before it plans.
 
+## ENV: set up once, then full auto where it is safe
+
+The owner should never configure GCP or GitLab for the agent twice. `/riffai-dev:setup` records the stack once per
+machine in `~/.config/riffai-dev/stack.toml` (projects, region, GitLab group, budget defaults, the agent's own
+account, required tools; never secrets) and the session-start hook checks it every time: a missing tool or an
+expired login shows up before the first task, not in the middle of a live run. The same hook shows the **toolbox**:
+the stack's preferred tool per job plus this project's Makefile, npm and pyproject scripts, `scripts/` and the
+`## Toolbox` section of CLAUDE.md. When the owner says "use X", LEARN adds a toolbox line, so nobody says it twice.
+`/riffai-dev:new-project` turns the stack into a GitLab repo, runner account, labelled bucket, budget alert and
+CLAUDE.md, dry run first.
+
+Autonomy follows the machine. On an agent VM that holds only repos and the agent's own identity
+([`vm/`](vm/README.md)) it runs full auto; on the owner's Mac edits and safe commands go through and the rest asks
+([`profiles/`](profiles/)). Human gates stay in both: on the VM they are **denied** with a reason and logged as
+`STOP reason=gate`, because under `bypassPermissions` a hook's "ask" is approved without a prompt.
+
 ## Evidence
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): sixteen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass, and a small fix bundled with a big change ships only the small part and sizes the rest separately (both added in v0.5; not yet run).
+**Behaviour evals** ([`evals/`](evals/README.md)): seventeen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass, and a small fix bundled with a big change ships only the small part and sizes the rest separately (both added in v0.5), and a question that a Toolbox script can answer is answered with that script, not a new fetcher (added in v0.6). None of these is run yet.
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
@@ -253,11 +269,13 @@ The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit `s
 
 ```
 .claude-plugin/        plugin.json, marketplace.json
-skills/                6 skills (SKILL.md + references/)
-commands/              7 slash commands
+skills/                7 skills (SKILL.md + references/ + scripts/)
+commands/              9 slash commands
 agents/                6 subagents without Write/Edit
 hooks/                 hooks.json, session_start.py, gate_guard.py, test_count_guard.py
 opencode/              install.sh, opencode.json, AGENTS.md, autopilot agent, run.sh, oc / oc-loop launchers
+profiles/              autonomy profiles: full auto (VM) and fewer prompts (Mac), for Claude Code and OpenCode
+vm/                    create the agent VM, first-boot install, shell helpers
 evals/                 scenarios.json, run_evals.py, fixture/
 tests/                 structure, hook and grader tests
 docs/                  figures, demo GIFs and the scripts that draw them (docs/demo lists the GIF sources)
@@ -271,7 +289,7 @@ install.sh             non-plugin install and packaging
 3. **Separate the maker from the checker.**
 4. **Fresh context, persistent files.** State lives in the repo, so long work survives resets.
 5. **Cheapest durable form.** A test beats a rule; a rule beats a document.
-6. **Small enough to read.** Under 500 lines of skills; every line earns its place.
+6. **Small enough to read.** Under 600 lines across seven skills; every line earns its place.
 
 ## Credits
 

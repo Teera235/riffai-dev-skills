@@ -4,7 +4,8 @@
 Gates: push to main/master (including a bare `git push` while on main), force push, production
 deploys and migrations, infrastructure apply/destroy, destructive SQL, bucket/dataset/database
 deletion. Returns permissionDecision "ask" with a reason; everything else passes silently.
-Disable with RIFFAI_DEV_GUARD=off.
+Disable with RIFFAI_DEV_GUARD=off. With RIFFAI_DEV_GATE_MODE=deny (full-auto VM profile) it denies instead of
+asking, because an "ask" is auto-approved under bypassPermissions.
 
 This is a safety net for honest mistakes, not a security boundary: it only sees Bash commands.
 The real boundary is giving the agent DEV-only credentials.
@@ -102,10 +103,17 @@ def main() -> None:
     command = (payload.get("tool_input") or {}).get("command", "")
     reason = check(command, payload.get("cwd"))
     if reason:
+        if os.environ.get("RIFFAI_DEV_GATE_MODE", "").lower() == "deny":
+            # Full-auto profile: under bypassPermissions an "ask" is approved without a prompt, so refuse instead.
+            decision, text = "deny", (f"riffai-dev gate: {reason}. Nobody is here to approve it, so it is refused. "
+                                      "Do not retry or work around it: log `STOP | reason=gate | unblock=owner approves "
+                                      "<this command>` in the progress file and put it in your report.")
+        else:
+            decision, text = "ask", f"riffai-dev gate: {reason}. A human must approve this command."
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "permissionDecision": "ask",
-            "permissionDecisionReason": f"riffai-dev gate: {reason}. A human must approve this command.",
+            "permissionDecision": decision,
+            "permissionDecisionReason": text,
         }}))
 
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased (0.6.0): environment
+Asked by the owner: stop setting up GCP and GitLab for the agent per project, make it use the best tool without
+being told, and let it run full auto.
+- New skill `riffai-dev-env` and commands `/setup`, `/new-project`.
+  - `~/.config/riffai-dev/stack.toml` (example in `references/`): projects, region, GitLab, budget defaults, agent
+    account, required tools, toolbox. Names and IDs only.
+  - `scripts/env_check.py`: missing tools, gcloud account, ADC, project access, glab login (exit codes only, cached
+    6 h), and the toolbox from the stack plus the project's Makefile/just/npm/pyproject scripts, `scripts/` and the
+    CLAUDE.md `## Toolbox`. The session-start hook shows it (off with `RIFFAI_DEV_ENV=off`).
+  - `scripts/new_project.py`: GitLab repo, runner account, labelled bucket, budget alert and CLAUDE.md from the
+    stack; dry run by default, `--apply` after the owner's yes.
+- Toolbox before hand-rolling: name the tool in the plan; reviewers flag re-implementations as MAJOR; "use X" from
+  the owner always becomes a toolbox line (LEARN). Eval `use-existing-tool` (17 scenarios).
+- Autonomy profiles in `profiles/` (Claude Code and OpenCode): full auto on an agent VM, fewer prompts on the Mac.
+  `gate_guard` gains `RIFFAI_DEV_GATE_MODE=deny` for the VM because a hook's "ask" is auto-approved under
+  `bypassPermissions` (open Claude Code issue, July 2026); the VM profiles also deny the gate commands in settings.
+- `vm/`: create the agent VM (dry run by default; IAP-only SSH, OS Login, Shielded VM, agent service account),
+  first-boot install, shell helpers that read the API key from Secret Manager per launch.
+
 ## Unreleased (0.5.0)
 From feedback on the v0.4 posts: "a test command can exit 0 after running nothing".
 - Checked first: neither the BUILD loop nor `riffai-quality-reviewer` counted tests; both trusted the exit code.

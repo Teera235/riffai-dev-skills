@@ -1,0 +1,27 @@
+{
+  "permission": {
+    "read": "allow",
+    "edit": "allow",
+    "webfetch": "allow",
+    "external_directory": "allow",
+    "bash": {
+      "*": "allow",
+      "git push*main*": "deny",
+      "git push*master*": "deny",
+      "git push*--force*": "deny",
+      "git push -f*": "deny",
+      "glab mr merge*": "deny",
+      "gh pr merge*": "deny",
+      "terraform apply*": "deny",
+      "terraform destroy*": "deny",
+      "gcloud*deploy*prod*": "deny",
+      "gcloud*--project*prod*": "deny",
+      "kubectl*prod*": "deny",
+      "gcloud*add-iam-policy-binding*": "deny",
+      "gcloud*set-iam-policy*": "deny",
+      "gcloud billing*": "deny",
+      "rm -rf /*": "deny",
+      "rm -rf ~*": "deny"
+    }
+  }
+}
