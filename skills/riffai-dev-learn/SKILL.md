@@ -14,6 +14,8 @@ Ask: **without a record, would a future engineer working from the current code r
 - Must be solved and verified. Effort, diff size or "it was annoying" do not qualify a lesson.
 - An existing lesson that is now wrong qualifies: update it instead of adding a new one.
 - An escaped defect (`CAUGHT at=escaped` in the event log) always qualifies: ask which gate should have caught it.
+- The owner pointing to a tool ("use X", "why not X") always qualifies; its cheapest form is one line in the
+  project's `## Toolbox` (or the stack's `[toolbox]`), which the session-start hook shows every time.
 
 One lesson per run. Several lessons → several runs.
 

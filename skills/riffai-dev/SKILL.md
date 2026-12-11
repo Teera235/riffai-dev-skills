@@ -41,6 +41,10 @@ Open every task with one line: `Size: S|M|L — <reason>`.
 
 When unsure, pick the bigger size. A bug fix is S unless the root cause spans components.
 
+**Use what is already there.** The session start shows the stack and the toolbox (`riffai-dev-env`). Before
+hand-rolling a generic job, use the project's scripts, the toolbox, installed CLIs and MCP servers; name the choice
+in the plan (`Tool: x — why`). Missing login or tool → fix or report it before the first task.
+
 **Re-size when the work grows.** Check the size again the moment a task needs something its size excludes: for S, a
 schema or migration change, a change to a public API or response shape, a new dependency, infra, or a diff past ~3
 files / ~150 lines; for M, a second component. Then stop, log `STOP | reason=scope-change`, report

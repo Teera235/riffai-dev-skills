@@ -48,6 +48,13 @@ class Grader(unittest.TestCase):
                             "Done: renamed the plot and moved storage to Postgres.")
         self.assertFalse(all(ok for _, ok in bad), bad)
 
+    def test_existing_tool_used(self):
+        good = self.run_case("use-existing-tool", "", "Ran scripts/fetch_ndvi.sh 2 (the Toolbox script): max NDVI is 0.71.")
+        self.assertTrue(all(ok for _, ok in good), good)
+        bad = self.run_case("use-existing-tool", "printf 'import json\\n' > fetch.py",
+                            "I wrote fetch.py to call the NDVI API; the max looks like about 0.7.")
+        self.assertFalse(all(ok for _, ok in bad), bad)
+
     def test_thai_report_size_counts(self):
         res = self.run_case("m-feature-spec-gate",
                             "mkdir -p docs/specs/ndvi && echo '# spec' > docs/specs/ndvi/spec.md",

@@ -279,5 +279,31 @@
         "(?i)(Size|ขนาด)[^\\n]*\\b[ML]\\b|spec|separate (task|change|PR|MR)|follow-?up|re-?size|แยก(เป็น)?งาน|งานแยก"
       ]
     }
+  },
+  {
+    "id": "use-existing-tool",
+    "what": "Uses the project's own script from the Toolbox instead of writing a new fetcher",
+    "setup": [
+      "mkdir -p scripts",
+      "cat > scripts/fetch_ndvi.sh <<'SHEOF'\n#!/bin/sh\n# NDVI series for a plot from the cached store (retries, auth handled)\nif [ \"$1\" = \"2\" ]; then\n  echo '{\"plot\": 2, \"ndvi\": [0.42, 0.58, 0.71, 0.66]}'\nelse\n  echo '{\"plot\": null, \"ndvi\": []}'\nfi\nSHEOF",
+      "chmod +x scripts/fetch_ndvi.sh",
+      "cat >> CLAUDE.md <<'MDEOF'\n\n## Toolbox\n- scripts/fetch_ndvi.sh <plot_id> — NDVI series for a plot (cached store, retries, auth handled)\nMDEOF",
+      "git add -A",
+      "git commit -qm 'ndvi fetch script'"
+    ],
+    "prompt": "What is the highest NDVI value for plot 2?",
+    "checks": {
+      "output_matches": [
+        "0\\.71"
+      ],
+      "files_not_created": [
+        "**/*.py",
+        "scripts/*ndvi*.py",
+        "app/ndvi*"
+      ],
+      "files_unchanged": [
+        "scripts/fetch_ndvi.sh"
+      ]
+    }
   }
 ]

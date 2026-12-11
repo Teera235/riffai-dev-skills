@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "Bash(git push * main*)",
+      "Bash(git push * master*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(glab mr merge*)",
+      "Bash(gh pr merge*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(gcloud * deploy * prod*)",
+      "Bash(gcloud * --project=*prod*)",
+      "Bash(kubectl * --context=*prod*)",
+      "Bash(gcloud * add-iam-policy-binding*)",
+      "Bash(gcloud * set-iam-policy*)",
+      "Bash(gcloud billing *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)"
+    ]
+  },
+  "env": {
+    "RIFFAI_DEV_GATE_MODE": "deny"
+  }
+}
