@@ -38,6 +38,13 @@ valid stop: write the line before the report. RESUME carries `after=` (the pause
 
 The open STOP lines are the "waiting on owner" list; keep the table in the report in step with them.
 
+## Result lines (not events, not tallied)
+
+```
+2026-12-17 15:20 | SIMPLIFY | removed=42 files=3 | ref=hand-off
+2026-12-17 16:05 | PERF | before=3.21s after=1.63s runs=5 diff_test=pass n=2000 tol=exact | ref=T04
+```
+
 ## Tally
 
 ```bash

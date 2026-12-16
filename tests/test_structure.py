@@ -90,3 +90,28 @@ class AgentsAndCommands(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ContextCost(unittest.TestCase):
+    def test_skills_within_context_limits(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("skill_cost", ROOT / "scripts" / "skill_cost.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _, problems = mod.report()
+        self.assertEqual(problems, [])
+
+    def test_checker_flags_problems(self):
+        import importlib.util, tempfile, shutil
+        spec = importlib.util.spec_from_file_location("skill_cost", ROOT / "scripts" / "skill_cost.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        d = Path(tempfile.mkdtemp())
+        try:
+            (d / "big").mkdir()
+            (d / "big" / "SKILL.md").write_text("---\nname: big\ndescription: x\nmodel: haiku\n---\n" + "word " * 5000)
+            _, problems = mod.report(d)
+            self.assertTrue(any("non-standard" in p for p in problems), problems)
+            self.assertTrue(any("tokens" in p for p in problems), problems)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)

@@ -61,6 +61,13 @@ NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
   the owner's function, or add a contract test that feeds both the same inputs. Two copies drift (first platform:
   three escaped defects, one per copy).
 - New dependency → reason in the commit message. Never commit data, notebook outputs, `.env`, client AOIs.
+- Speed or cost work (faster, cheaper, less memory): follow `references/perf.md`. Measure first, cut work before
+  speeding it up, prove the output is unchanged by running old and new on the same inputs, benchmark ≥5 runs.
+  Time old and new on the same input size; if the old code is too slow at full size, time both at a size where it
+  finishes, and mark any full-size figure for the old code as an estimate.
+  M/L: commit the old-vs-new test under `tests/` (old code kept as `_reference`). S: the comparison may stay
+  outside the repo, but the report names the cases and the result. Report
+  `PERF before=<median> after=<median> runs=<n> diff_test=pass n=<cases> tol=<exact|1e-6>`; no PERF line, no speed claim.
 
 ## 5. Debugging protocol
 
@@ -83,9 +90,15 @@ Set up `harness/` once (templates: `references/harness.md`): `features.json` (AC
 
 Only for tasks with disjoint files and no shared state. Each gets its own `git worktree` and a packet: task text, files it may edit, proof command, done criteria. The orchestrator merges, reruns the full suite, and makes the canonical commits.
 
-## 8. Hand-off
+## 8. Simplify, then hand off
 
-All tasks ticked + full suite green → `riffai-dev-review`.
+All tasks ticked + full suite green → one simplify pass over `git diff <base>` before `riffai-dev-review`, so the
+reviewer reads less and finds more. "Hand off to review" starts here, not at the review. Remove what this change added and nothing needs: code nothing calls, a flag or
+parameter with one value, an abstraction with one user, debug prints, comments that restate the code, tests that only
+assert something exists or repeat another test. Delete those in this pass without asking: removing what the change
+itself added is part of the task. Keep every test that covers an acceptance criterion. Change no
+behaviour: rerun the full suite and count the tests (§2.3). Commit `refactor: simplify [hand-off]`; report
+`SIMPLIFY removed=<lines> files=<n>` (`removed=0` is a fine answer). Then `riffai-dev-review`.
 
 ## Proof commands fail loudly
 Chain proof and commit steps with `&&` (or `set -euo pipefail` in scripts), never `;`: a `;` lets a commit land after a

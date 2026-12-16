@@ -9,6 +9,11 @@ Part of `riffai-dev`. The author never has the last word: authors (human or mode
 
 ## 1. Prove it by running it (author, first)
 
+**Simplify first** (the author, before any proof or reviewer): in `git diff <base>`, delete what the change added
+and nothing needs: uncalled code, one-value flags, debug prints, tests that only assert something exists. Do it
+yourself, no need to ask: it is part of the task. Keep acceptance tests. Rerun the suite, report
+`SIMPLIFY removed=<lines> files=<n>`, then prove and review the simplified diff.
+
 | Change | Proof |
 |---|---|
 | UI | Open at 375 px and desktop; click the main flow; check empty, loading, error states; no horizontal scroll |
@@ -30,12 +35,15 @@ Write a verification log: command → what was observed. Any failure → back to
 Reviewers get only: spec/ACs, the diff (`git diff <base>...HEAD`), the verification log. Never the author's reasoning.
 
 **Stage 1: spec compliance** (must pass before stage 2). Per AC: met / not met / partial, with evidence. Also flag anything built that no AC asked for.
+The author then deletes that extra code and its tests (it is the simplify pass, not a design question), reruns the
+proof and sends the smaller diff back; a stage 1 FAIL for extra code is fixed, not handed to the owner.
 
 **Stage 2: quality**, in order of cost-if-missed:
 1. Correctness: edge cases, errors, null/empty data, timezones, off-by-one.
 2. Security: secrets, injection (SQL/shell), authz on endpoints, client data exposure.
 3. Data/geo: CRS, units, nodata, scale/offset, idempotency, migration reversibility.
-4. Performance: N+1, missing GIST/B-tree indexes, whole rasters in memory, unbounded queries.
+4. Performance: N+1, missing GIST/B-tree indexes, whole rasters in memory, unbounded queries. A claim of
+   faster or cheaper without a `PERF` line and an old-vs-new test is MAJOR.
 5. Tests: cover ACs and failure paths, not only the happy path.
 6. Simplicity: dead code, duplication, single-use abstractions, over-engineering.
 

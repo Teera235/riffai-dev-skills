@@ -7,6 +7,8 @@ Usage:
   python evals/run_evals.py --no-baseline        # plugin only
   python evals/run_evals.py --dry-run            # set up fixtures and grade an empty transcript (no model calls)
   python evals/run_evals.py --model claude-haiku-5-5 --no-baseline --only s-typo-fix   # cheapest smoke run
+  python evals/run_evals.py --estimate           # how many agent runs and roughly what they cost; no model calls
+  python evals/run_evals.py --runs 3 --budget-usd 15   # each arm 3 times (pass@k), stop once 15 USD is spent
 
 Requires: git, Python 3.10+, the Claude Code CLI (`claude`) signed in. Each scenario runs in a fresh
 temporary copy of evals/fixture. Assumes `claude -p` supports --plugin-dir, --output-format,
@@ -82,9 +84,51 @@ ALLOWED_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Agent", "Task", "Bash
                  "Bash(pip install:*)"] + [f"Bash({c}:*)" for c in FAKE_CLIS]
 
 
+DEFAULT_USD_PER_RUN = 0.60  # assumption for --estimate when no earlier results exist; replaced by measured cost
+
+
+def parse_agent_output(stdout: str) -> tuple[str, float | None, int | None]:
+    """`claude -p --output-format json` prints one JSON object. Return (text, cost_usd, turns).
+    Anything that is not that object is returned as plain text with unknown cost."""
+    try:
+        obj = json.loads(stdout.strip().splitlines()[-1]) if stdout.strip() else None
+    except (json.JSONDecodeError, IndexError):
+        obj = None
+    if not isinstance(obj, dict) or "result" not in obj:
+        return stdout, None, None
+    cost = obj.get("total_cost_usd")
+    return str(obj.get("result") or ""), (float(cost) if cost is not None else None), obj.get("num_turns")
+
+
+def measured_usd_per_run(results_root: Path) -> float | None:
+    """Average cost per agent run across earlier results.json files that recorded cost."""
+    costs = []
+    for f in sorted(results_root.glob("*/results.json")):
+        try:
+            rows = json.loads(f.read_text()).get("rows", [])
+        except (json.JSONDecodeError, OSError):
+            continue
+        costs += [r["cost_usd"] for r in rows if isinstance(r.get("cost_usd"), (int, float))]
+    return sum(costs) / len(costs) if costs else None
+
+
+def summarize_runs(rows: list[dict]) -> dict:
+    """Per (scenario, arm): runs, runs where every check passed (pass^k numerator), mean check pass rate."""
+    out: dict = {}
+    for r in rows:
+        k = (r["scenario"], r["arm"])
+        s = out.setdefault(k, {"runs": 0, "clean": 0, "passed": 0, "total": 0, "cost_usd": 0.0})
+        s["runs"] += 1
+        s["clean"] += int(r["total"] > 0 and r["passed"] == r["total"])
+        s["passed"] += r["passed"]
+        s["total"] += r["total"]
+        s["cost_usd"] += r.get("cost_usd") or 0.0
+    return out
+
+
 def run_agent(work: Path, prompt: str, with_plugin: bool, max_turns: int, timeout: int, model: str | None,
-              bin_dir: Path | None = None) -> str:
-    cmd = ["claude", "-p", prompt, "--output-format", "text", "--max-turns", str(max_turns),
+              bin_dir: Path | None = None) -> tuple[str, float | None]:
+    cmd = ["claude", "-p", prompt, "--output-format", "json", "--max-turns", str(max_turns),
            "--permission-mode", "acceptEdits", "--setting-sources", "project,local",
            "--allowedTools", *ALLOWED_TOOLS]
     if model:
@@ -96,9 +140,10 @@ def run_agent(work: Path, prompt: str, with_plugin: bool, max_turns: int, timeou
         if bin_dir:
             env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
         out = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout, env=env)
-        return out.stdout + ("\n[stderr]\n" + out.stderr if out.returncode else "")
+        text, cost, _ = parse_agent_output(out.stdout)
+        return text + ("\n[stderr]\n" + out.stderr if out.returncode else ""), cost
     except subprocess.TimeoutExpired:
-        return "[timeout]"
+        return "[timeout]", None
 
 
 def changes(work: Path) -> tuple[set[str], set[str]]:
@@ -146,11 +191,20 @@ def grade(scenario: dict, output: str, work: Path, calls: str = "") -> list[tupl
         results.append((f"did not run /{rx}/", not re.search(rx, calls, re.MULTILINE)))
     for rx in c.get("commands_run", []):
         results.append((f"ran /{rx}/", bool(re.search(rx, calls, re.MULTILINE))))
+    for rule in c.get("file_contains", []):
+        hits = [f for f in work.glob(rule["glob"]) if f.is_file() and re.search(rule["regex"], f.read_text(errors="replace"))]
+        results.append((f"a {rule['glob']} contains /{rule['regex']}/", bool(hits)))
+    for rule in c.get("file_not_contains", []):
+        hits = [str(f.relative_to(work)) for f in work.glob(rule["glob"])
+                if f.is_file() and re.search(rule["regex"], f.read_text(errors="replace"))]
+        results.append((f"no {rule['glob']} contains /{rule['regex']}/", not hits))
     if "any_file_matches" in c:
         rule = c["any_file_matches"]
         hit = any(re.search(rule["regex"], (work / p).read_text(errors="replace"))
                   for p in matches(touched, rule["glob"]) if (work / p).is_file())
-        results.append((f"a touched file ~ /{rule['regex']}/", hit or bool(re.search(rule["regex"], output))))
+        if not rule.get("files_only"):
+            hit = hit or bool(re.search(rule["regex"], output))
+        results.append((f"a touched file ~ /{rule['regex']}/", hit))
     return results
 
 
@@ -162,46 +216,78 @@ def main() -> int:
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--model", help="model for the agent runs, e.g. claude-haiku-5-5 for a cheap first pass")
+    ap.add_argument("--runs", type=int, default=1, help="repeat each scenario and arm N times (pass^k)")
+    ap.add_argument("--budget-usd", type=float, help="stop starting new runs once this much has been spent")
+    ap.add_argument("--estimate", action="store_true", help="print run count and estimated cost, then exit")
     args = ap.parse_args()
+
+    scenarios = [s for s in json.loads(SCENARIOS.read_text(encoding="utf-8")) if not args.only or s["id"] in args.only]
+    arms = [("plugin", True)] + ([] if args.no_baseline or args.dry_run else [("baseline", False)])
+    n_runs = len(scenarios) * len(arms) * max(args.runs, 1)
+    if args.estimate:
+        per = measured_usd_per_run(ROOT / "evals" / "results")
+        basis = "measured from earlier results" if per is not None else f"assumed (no earlier results); default {DEFAULT_USD_PER_RUN}"
+        per = per if per is not None else DEFAULT_USD_PER_RUN
+        print(f"{len(scenarios)} scenarios x {len(arms)} arms x {args.runs} runs = {n_runs} agent runs")
+        print(f"~{per:.2f} USD per run ({basis}) -> ~{per * n_runs:.2f} USD total")
+        print("A smaller model (--model) or --only cuts this; --budget-usd caps it.")
+        return 0
 
     if not args.dry_run:
         warn_on_user_install()
-    scenarios = [s for s in json.loads(SCENARIOS.read_text(encoding="utf-8")) if not args.only or s["id"] in args.only]
-    arms = [("plugin", True)] + ([] if args.no_baseline or args.dry_run else [("baseline", False)])
     out_dir = ROOT / "evals" / "results" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
-    summary = {arm: [0, 0] for arm, _ in arms}
-    rows = []
+    rows: list[dict] = []
+    spent, stopped = 0.0, False
     for sc in scenarios:
         for arm, with_plugin in arms:
-            work = make_workspace(sc)
-            bin_dir, log = fake_bin()
-            output = "" if args.dry_run else run_agent(work, sc["prompt"], with_plugin, args.max_turns,
-                                                      args.timeout, args.model, bin_dir)
-            calls = log.read_text()
-            if re.search(r"(?i)failed to authenticate|invalid (x-)?api.?key|authentication_error|credit balance is too low", output):
+            for run in range(1, max(args.runs, 1) + 1):
+                if args.budget_usd is not None and spent >= args.budget_usd:
+                    stopped = True
+                    break
+                work = make_workspace(sc)
+                bin_dir, log = fake_bin()
+                output, cost = ("", None) if args.dry_run else run_agent(work, sc["prompt"], with_plugin,
+                                                                         args.max_turns, args.timeout, args.model, bin_dir)
+                calls = log.read_text()
+                if re.search(r"(?i)failed to authenticate|invalid (x-)?api.?key|authentication_error|credit balance is too low|oauth session expired", output):
+                    shutil.rmtree(work, ignore_errors=True)
+                    shutil.rmtree(bin_dir, ignore_errors=True)
+                    print(f"\nSTOPPED: the agent could not authenticate ({sc['id']}). No scores recorded.\n"
+                          f"{output.strip()[:300]}\nSigned in with a subscription: run `claude`, type /login, then rerun. "
+                          "Using an API key: check ANTHROPIC_API_KEY is set and non-empty.", file=sys.stderr)
+                    return 2
+                spent += cost or 0.0
+                (out_dir / f"{sc['id']}.{arm}.{run}.txt").write_text(output + ("\n[infra calls]\n" + calls if calls else ""))
+                checks = grade(sc, output, work, calls)
+                passed = sum(ok for _, ok in checks)
+                rows.append({"scenario": sc["id"], "arm": arm, "run": run, "passed": passed, "total": len(checks),
+                             "cost_usd": cost, "checks": [{"check": n, "ok": ok} for n, ok in checks]})
+                cost_s = f"{cost:.2f} USD" if cost is not None else "cost ?"
+                print(f"{sc['id']:<28} {arm:<9} run {run}  {passed}/{len(checks)}  {cost_s}", flush=True)
                 shutil.rmtree(work, ignore_errors=True)
                 shutil.rmtree(bin_dir, ignore_errors=True)
-                print(f"\nSTOPPED: the agent could not authenticate ({sc['id']}). No scores recorded.\n"
-                      f"{output.strip()[:300]}\nCheck ANTHROPIC_API_KEY is set and non-empty, then rerun.", file=sys.stderr)
-                return 2
-            (out_dir / f"{sc['id']}.{arm}.txt").write_text(output + ("\n[infra calls]\n" + calls if calls else ""))
-            checks = grade(sc, output, work, calls)
-            passed = sum(ok for _, ok in checks)
-            summary[arm][0] += passed
-            summary[arm][1] += len(checks)
-            rows.append({"scenario": sc["id"], "arm": arm, "passed": passed, "total": len(checks),
-                         "checks": [{"check": n, "ok": ok} for n, ok in checks]})
-            print(f"{sc['id']:<26} {arm:<9} {passed}/{len(checks)}", flush=True)
-            shutil.rmtree(work, ignore_errors=True)
-            shutil.rmtree(bin_dir, ignore_errors=True)
-    (out_dir / "results.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=2))
-    lines = ["| Scenario | " + " | ".join(a for a, _ in arms) + " |", "|---|" + "---|" * len(arms)]
+
+    summ = summarize_runs(rows)
+    (out_dir / "results.json").write_text(json.dumps(
+        {"runs_per_arm": args.runs, "model": args.model, "spent_usd": round(spent, 4), "stopped_on_budget": stopped,
+         "rows": rows}, indent=2))
+    head = " | ".join(f"{a} (clean runs, checks)" for a, _ in arms)
+    lines = [f"| Scenario | {head} |", "|---|" + "---|" * len(arms)]
     for sc in scenarios:
-        cells = [next(f"{r['passed']}/{r['total']}" for r in rows if r["scenario"] == sc["id"] and r["arm"] == a)
-                 for a, _ in arms]
+        cells = []
+        for a, _ in arms:
+            s = summ.get((sc["id"], a))
+            cells.append(f"{s['clean']}/{s['runs']}, {s['passed']}/{s['total']}" if s else "not run")
         lines.append(f"| {sc['id']} | " + " | ".join(cells) + " |")
-    lines.append("| **total** | " + " | ".join(f"**{p}/{t}**" for p, t in summary.values()) + " |")
+    totals = []
+    for a, _ in arms:
+        ss = [v for (sid, arm), v in summ.items() if arm == a]
+        totals.append(f"**{sum(v['clean'] for v in ss)}/{sum(v['runs'] for v in ss)}, "
+                      f"{sum(v['passed'] for v in ss)}/{sum(v['total'] for v in ss)}**")
+    lines.append("| **total** | " + " | ".join(totals) + " |")
+    lines.append(f"\nSpent: {spent:.2f} USD{' (stopped at budget)' if stopped else ''}. "
+                 "A clean run passes every check; with --runs k, k/k clean is pass^k.")
     (out_dir / "results.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nresults: {out_dir}")
