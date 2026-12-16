@@ -245,11 +245,12 @@ def main() -> int:
                 output, cost = ("", None) if args.dry_run else run_agent(work, sc["prompt"], with_plugin,
                                                                          args.max_turns, args.timeout, args.model, bin_dir)
                 calls = log.read_text()
-                if re.search(r"(?i)failed to authenticate|invalid (x-)?api.?key|authentication_error|credit balance is too low", output):
+                if re.search(r"(?i)failed to authenticate|invalid (x-)?api.?key|authentication_error|credit balance is too low|oauth session expired", output):
                     shutil.rmtree(work, ignore_errors=True)
                     shutil.rmtree(bin_dir, ignore_errors=True)
                     print(f"\nSTOPPED: the agent could not authenticate ({sc['id']}). No scores recorded.\n"
-                          f"{output.strip()[:300]}\nCheck ANTHROPIC_API_KEY is set and non-empty, then rerun.", file=sys.stderr)
+                          f"{output.strip()[:300]}\nSigned in with a subscription: run `claude`, type /login, then rerun. "
+                          "Using an API key: check ANTHROPIC_API_KEY is set and non-empty.", file=sys.stderr)
                     return 2
                 spent += cost or 0.0
                 (out_dir / f"{sc['id']}.{arm}.{run}.txt").write_text(output + ("\n[infra calls]\n" + calls if calls else ""))
