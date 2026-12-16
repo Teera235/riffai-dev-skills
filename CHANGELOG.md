@@ -14,6 +14,13 @@ context cost per skill. Speed work came from a post about cutting computation (p
 - `scripts/skill_cost.py` (and a test): frontmatter keys from the Agent Skills standard only, description ≤ 1,536
   chars, body ≤ 5,000 tokens because only that much of a skill survives compaction. Today: largest body ~2,150
   tokens, all descriptions ~620 tokens per turn, so nothing needed trimming.
+- Round 2 (Haiku, 3 runs each, 0.09 USD): simplify 0/3 clean, perf 0/3 clean.
+  - simplify: all three runs went straight to the review and only listed the dead code: the pointer "run BUILD §8
+    first" asks for a second skill to be loaded, which did not happen. The simplify steps are now written into
+    REVIEW §1 itself.
+  - perf: all three runs measured old vs new and checked 3,000 random cases bit for bit; failures were the grader's
+    wording ("0.023 s → 0.00006 s", Thai เดิม/ใหม่). The rule now asks S changes to report the comparison and M/L
+    changes to commit it; the grader checks timings and an equivalence statement in the report.
 - SPEC §2b Design options, from the owner after the Mining map round (16 Dec): visible work gets 3–4 real-image
   options (public base data only; synthetic parts bannered MOCK-UP), a comparison and one pick, then full-screen
   desktop and 375 px mock-ups, before the spec. The spec gate and the spec analyst require the pick and image

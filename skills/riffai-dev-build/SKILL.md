@@ -63,7 +63,8 @@ NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
 - New dependency → reason in the commit message. Never commit data, notebook outputs, `.env`, client AOIs.
 - Speed or cost work (faster, cheaper, less memory): follow `references/perf.md`. Measure first, cut work before
   speeding it up, prove the output is unchanged by running old and new on the same inputs, benchmark ≥5 runs.
-  The old-vs-new test is committed under `tests/` (the old code kept as `_reference`), not left in /tmp. Report
+  M/L: commit the old-vs-new test under `tests/` (old code kept as `_reference`). S: the comparison may stay
+  outside the repo, but the report names the cases and the result. Report
   `PERF before=<median> after=<median> runs=<n> diff_test=pass n=<cases> tol=<exact|1e-6>`; no PERF line, no speed claim.
 
 ## 5. Debugging protocol

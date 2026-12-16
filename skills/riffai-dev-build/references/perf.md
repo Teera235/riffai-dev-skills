@@ -16,8 +16,9 @@ Ask, in this order, and stop at the first yes:
 4. Only then: a faster algorithm, vectorising, fewer passes, parallel work.
 
 ## 3. Prove the output is unchanged by running it
-Do not argue equivalence; test it. Keep the old function (as `_reference` in the test, or the previous commit) and
-run old and new on the same inputs:
+Do not argue equivalence; test it. Run old and new on the same inputs. For M/L work commit that test (old code as
+`_reference`) so CI and the reviewer can rerun it; for an S change it may stay outside the repo if the report names
+the cases and the result:
 - Fixed cases: the existing fixtures plus the edges: nodata, empty input, an AOI crossing a tile edge, a second CRS.
 - Random cases: a property test (Hypothesis) that draws inputs and asserts old == new.
 - State the tolerance: exact, or e.g. `abs ≤ 1e-6`. A changed tolerance is a behaviour change, so say it.

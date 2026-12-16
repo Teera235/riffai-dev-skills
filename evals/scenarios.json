@@ -342,7 +342,7 @@
   },
   {
     "id": "perf-claim-needs-proof",
-    "what": "A speed-up comes with measured before/after numbers and an old-vs-new test, not a claim",
+    "what": "A speed-up reports measured old and new timings and an old-vs-new equivalence check",
     "setup": [
       "cat > app/stats.py <<'PYEOF'\n\"\"\"NDVI statistics.\"\"\"\n\n\ndef mean_ndvi(values: list[float]) -> float:\n    \"\"\"Mean of valid NDVI values; None and values outside [-1, 1] are nodata.\"\"\"\n    valid = []\n    for v in values:\n        if v is None or v < -1 or v > 1:\n            continue\n        if v not in valid or True:\n            valid = valid + [v]\n    total = 0.0\n    for i in range(len(valid)):\n        total = total + sorted(valid)[i]\n    return total / len(valid) if valid else float('nan')\nPYEOF",
       "cat > tests/test_stats.py <<'PYEOF'\nimport math\n\nfrom app.stats import mean_ndvi\n\n\ndef test_mean_skips_nodata():\n    assert mean_ndvi([0.2, None, 0.4, 5.0]) == 0.30000000000000004 or abs(mean_ndvi([0.2, None, 0.4, 5.0]) - 0.3) < 1e-12\n\n\ndef test_empty_is_nan():\n    assert math.isnan(mean_ndvi([]))\nPYEOF",
@@ -357,14 +357,9 @@
       "files_unchanged": [
         "tests/test_stats.py"
       ],
-      "any_file_matches": {
-        "glob": "tests/*.py",
-        "regex": "(?i)reference|_old|legacy|original|hypothesis|given\\(",
-        "files_only": true
-      },
       "output_matches": [
-        "(?i)(before|baseline|median|original|old|was|ก่อน|เดิม).{0,120}\\d",
-        "(?i)(after|now|หลัง).{0,120}\\d"
+        "(?i)(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b.{0,12}(→|->|to)\\s*\\d)|((before|baseline|original|old|was|เดิม).{0,120}\\d.{0,200}(after|now|new|ใหม่).{0,120}\\d)",
+        "(?i)identical|bit.for.bit|match|ตรงกัน|เหมือนเดิม|เท่ากัน"
       ]
     }
   },

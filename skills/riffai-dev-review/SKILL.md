@@ -9,7 +9,10 @@ Part of `riffai-dev`. The author never has the last word: authors (human or mode
 
 ## 1. Prove it by running it (author, first)
 
-No `SIMPLIFY` line for this change yet → run riffai-dev-build §8 first, then come back.
+**Simplify first** (the author, before any proof or reviewer): in `git diff <base>`, delete what the change added
+and nothing needs: uncalled code, one-value flags, debug prints, tests that only assert something exists. Do it
+yourself, no need to ask: it is part of the task. Keep acceptance tests. Rerun the suite, report
+`SIMPLIFY removed=<lines> files=<n>`, then prove and review the simplified diff.
 
 | Change | Proof |
 |---|---|

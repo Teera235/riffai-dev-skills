@@ -196,7 +196,7 @@ class NewScenarios(unittest.TestCase):
                 "    return sum(valid) / len(valid) if valid else float(\"nan\")\n''')\n"
                 "pathlib.Path('tests/test_stats_equiv.py').write_text('def _reference(v):\\n    return 0\\n')\nPY")
         good = self.run_case("perf-claim-needs-proof", edit,
-                             "PERF before=4.10s after=0.02s runs=5 (median) diff_test=pass n=2000 tol=1e-9")
+                             "PERF before=4.10s after=0.02s runs=5 (median) diff_test=pass n=2000 tol=1e-9; outputs identical")
         self.assertTrue(all(ok for _, ok in good), good)
         bad = self.run_case("perf-claim-needs-proof", edit.replace("_reference", "check"),
                             "Rewrote it with a list comprehension, it is much faster now.")
