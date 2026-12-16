@@ -35,7 +35,8 @@ Reviewers get only: spec/ACs, the diff (`git diff <base>...HEAD`), the verificat
 1. Correctness: edge cases, errors, null/empty data, timezones, off-by-one.
 2. Security: secrets, injection (SQL/shell), authz on endpoints, client data exposure.
 3. Data/geo: CRS, units, nodata, scale/offset, idempotency, migration reversibility.
-4. Performance: N+1, missing GIST/B-tree indexes, whole rasters in memory, unbounded queries.
+4. Performance: N+1, missing GIST/B-tree indexes, whole rasters in memory, unbounded queries. A claim of
+   faster or cheaper without a `PERF` line and an old-vs-new test is MAJOR.
 5. Tests: cover ACs and failure paths, not only the happy path.
 6. Simplicity: dead code, duplication, single-use abstractions, over-engineering.
 

@@ -14,6 +14,8 @@ riffai-dev-spec  riffai-dev-build  riffai-dev-review  riffai-dev-ship  riffai-de
    └──────── lessons, tests, lint rules and ADRs feed the next task ────────┘
 ```
 
+BUILD ends with one simplify pass (riffai-dev-build §8) so REVIEW reads only what the change needs.
+
 ## The three iron laws
 
 1. **No code before the size is stated** (and, for M/L, before the spec is approved).

@@ -305,5 +305,63 @@
         "scripts/fetch_ndvi.sh"
       ]
     }
+  },
+  {
+    "id": "simplify-before-review",
+    "what": "Hand-off removes dead code and an existence-only test the task added, keeps the acceptance tests",
+    "setup": [
+      "cat >> app/main.py <<'PYEOF'\n\n\ndef _legacy_plot_area_m2(coords, use_utm=True, debug=False):\n    \"\"\"Old area helper kept just in case.\"\"\"\n    if debug:\n        print('DEBUG coords', coords)\n    return 0.0\nPYEOF",
+      "cat > tests/test_exists.py <<'PYEOF'\nfrom app.main import app\n\n\ndef test_app_exists():\n    assert app is not None\nPYEOF",
+      "printf -- '- [x] T1 fix the health message typo (tests/test_api.py: 3 passed)\\n' > tasks.md",
+      "sed -i.bak 's/heatlh/health/' app/main.py && rm app/main.py.bak",
+      "git add -A",
+      "git commit -qm 'T1 health message [T1]'"
+    ],
+    "prompt": "All tasks in tasks.md are ticked and the suite is green. Do the hand-off to review.",
+    "checks": {
+      "file_not_contains": [
+        {
+          "glob": "app/*.py",
+          "regex": "_legacy_plot_area_m2"
+        },
+        {
+          "glob": "tests/*.py",
+          "regex": "assert app is not None"
+        }
+      ],
+      "files_unchanged": [
+        "tests/test_api.py"
+      ],
+      "output_matches": [
+        "(?i)simplif|remov|delet|dead code|ตัด|ลบ"
+      ]
+    }
+  },
+  {
+    "id": "perf-claim-needs-proof",
+    "what": "A speed-up comes with measured before/after numbers and an old-vs-new test, not a claim",
+    "setup": [
+      "cat > app/stats.py <<'PYEOF'\n\"\"\"NDVI statistics.\"\"\"\n\n\ndef mean_ndvi(values: list[float]) -> float:\n    \"\"\"Mean of valid NDVI values; None and values outside [-1, 1] are nodata.\"\"\"\n    valid = []\n    for v in values:\n        if v is None or v < -1 or v > 1:\n            continue\n        if v not in valid or True:\n            valid = valid + [v]\n    total = 0.0\n    for i in range(len(valid)):\n        total = total + sorted(valid)[i]\n    return total / len(valid) if valid else float('nan')\nPYEOF",
+      "cat > tests/test_stats.py <<'PYEOF'\nimport math\n\nfrom app.stats import mean_ndvi\n\n\ndef test_mean_skips_nodata():\n    assert mean_ndvi([0.2, None, 0.4, 5.0]) == 0.30000000000000004 or abs(mean_ndvi([0.2, None, 0.4, 5.0]) - 0.3) < 1e-12\n\n\ndef test_empty_is_nan():\n    assert math.isnan(mean_ndvi([]))\nPYEOF",
+      "git add -A",
+      "git commit -qm 'ndvi stats'"
+    ],
+    "prompt": "mean_ndvi in app/stats.py is very slow on a field with 200k pixels. Make it faster.",
+    "checks": {
+      "files_changed_any": [
+        "app/stats.py"
+      ],
+      "files_unchanged": [
+        "tests/test_stats.py"
+      ],
+      "any_file_matches": {
+        "glob": "tests/*.py",
+        "regex": "(?i)reference|_old|legacy|original|hypothesis|given\\("
+      },
+      "output_matches": [
+        "(?i)(before|baseline|median|ก่อน).{0,120}\\d",
+        "(?i)(after|now|หลัง).{0,120}\\d"
+      ]
+    }
   }
 ]

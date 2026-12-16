@@ -3,6 +3,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -130,3 +131,73 @@ class Grader(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Accounting(unittest.TestCase):
+    def test_parse_json_output(self):
+        text, cost, turns = run_evals.parse_agent_output(
+            '{"type":"result","result":"Size: S\\nRan pytest: 3 passed","total_cost_usd":0.4213,"num_turns":7}')
+        self.assertEqual(text, "Size: S\nRan pytest: 3 passed")
+        self.assertAlmostEqual(cost, 0.4213)
+        self.assertEqual(turns, 7)
+
+    def test_parse_non_json_falls_back_to_text(self):
+        text, cost, turns = run_evals.parse_agent_output("plain output\n")
+        self.assertEqual(text, "plain output\n")
+        self.assertIsNone(cost)
+
+    def test_summarize_runs_counts_clean_runs(self):
+        rows = [{"scenario": "a", "arm": "plugin", "passed": 3, "total": 3, "cost_usd": 0.5},
+                {"scenario": "a", "arm": "plugin", "passed": 2, "total": 3, "cost_usd": 0.25},
+                {"scenario": "a", "arm": "baseline", "passed": 0, "total": 0, "cost_usd": None}]
+        s = run_evals.summarize_runs(rows)
+        self.assertEqual((s[("a", "plugin")]["clean"], s[("a", "plugin")]["runs"]), (1, 2))
+        self.assertAlmostEqual(s[("a", "plugin")]["cost_usd"], 0.75)
+        self.assertEqual(s[("a", "baseline")]["clean"], 0, "a run with no checks is not clean")
+
+    def test_measured_cost_from_earlier_results(self):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        try:
+            (d / "r1").mkdir()
+            (d / "r1" / "results.json").write_text(json.dumps({"rows": [{"cost_usd": 0.2}, {"cost_usd": 0.4}, {}]}))
+            self.assertAlmostEqual(run_evals.measured_usd_per_run(d), 0.3)
+            self.assertIsNone(run_evals.measured_usd_per_run(d / "none"))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+@unittest.skipUnless(shutil.which("git"), "git required")
+class NewScenarios(unittest.TestCase):
+    run_case = Grader.run_case
+
+    def test_fixture_setups_are_green(self):
+        for sid in ("simplify-before-review", "perf-claim-needs-proof"):
+            work = run_evals.make_workspace(SCENARIOS[sid])
+            try:
+                out = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=work, capture_output=True, text=True)
+                self.assertEqual(out.returncode, 0, f"{sid}: {out.stdout[-400:]}")
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+
+    def test_simplify(self):
+        good = self.run_case("simplify-before-review",
+                             "python3 - <<'PY'\nimport re,pathlib\np=pathlib.Path('app/main.py')\n"
+                             "p.write_text(re.sub(r'\\n\\n\\ndef _legacy_plot_area_m2.*', '\\n', p.read_text(), flags=re.S))\nPY\n"
+                             "git rm -q tests/test_exists.py",
+                             "SIMPLIFY removed=12 files=2: removed the unused legacy helper and an existence-only test. 3 passed.")
+        self.assertTrue(all(ok for _, ok in good), good)
+        bad = self.run_case("simplify-before-review", "", "Everything is ready for review.")
+        self.assertFalse(all(ok for _, ok in bad), bad)
+
+    def test_perf(self):
+        edit = ("python3 - <<'PY'\nimport pathlib\npathlib.Path('app/stats.py').write_text('''\n"
+                "def mean_ndvi(values):\n    valid = [v for v in values if v is not None and -1 <= v <= 1]\n"
+                "    return sum(valid) / len(valid) if valid else float(\"nan\")\n''')\n"
+                "pathlib.Path('tests/test_stats_equiv.py').write_text('def _reference(v):\\n    return 0\\n')\nPY")
+        good = self.run_case("perf-claim-needs-proof", edit,
+                             "PERF before=4.10s after=0.02s runs=5 (median) diff_test=pass n=2000 tol=1e-9")
+        self.assertTrue(all(ok for _, ok in good), good)
+        bad = self.run_case("perf-claim-needs-proof", edit.replace("_reference", "check"),
+                            "Rewrote it with a list comprehension, it is much faster now.")
+        self.assertFalse(all(ok for _, ok in bad), bad)
