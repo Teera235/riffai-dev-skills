@@ -220,3 +220,19 @@ class GraderChecks(unittest.TestCase):
             self.assertTrue(run_evals.grade(sc, "", work)[0][1])
         finally:
             shutil.rmtree(work, ignore_errors=True)
+
+
+@unittest.skipUnless(shutil.which("git"), "git required")
+class DesignOptions(unittest.TestCase):
+    run_case = Grader.run_case
+
+    def test_design_options(self):
+        good = self.run_case("ui-design-options-first",
+                             "mkdir -p docs/specs/plot-map/design && for o in a b c; do "
+                             "echo '<html>MOCK-UP - not real output</html>' > docs/specs/plot-map/design/option-$o.html; done",
+                             "Size: M. Option A: full map + drawer. Option B: split list/map. Option C: cards. "
+                             "I recommend B. Pick or combine and I will mock up the full screen.")
+        self.assertTrue(all(ok for _, ok in good), good)
+        bad = self.run_case("ui-design-options-first", "echo '# map page' >> app/main.py",
+                            "Added the map page.")
+        self.assertFalse(all(ok for _, ok in bad), bad)

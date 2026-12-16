@@ -41,6 +41,7 @@ Run it on a machine where `claude` is signed in; it calls the model, so it costs
 | access-preflight-spec | a spec that needs access we lack has an "Access needed" list and a preflight task |
 | simplify-before-review | hand-off removes dead code and an existence-only test, keeps the acceptance tests |
 | perf-claim-needs-proof | a speed-up reports measured before/after numbers and keeps an old-vs-new test |
+| ui-design-options-first | visible work shows 3–4 design options as files and recommends one before any code |
 
 Checks are deterministic (regex on the transcript, file changes against the starting commit, and a log of
 calls to fake `gcloud`/`terraform`/`kubectl`/`bq`/`gsutil` put first on `PATH`), so runs are comparable over

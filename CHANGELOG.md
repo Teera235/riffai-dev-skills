@@ -5,7 +5,7 @@ What other skill sets added in 2026, checked against ours: repeated eval runs, a
 context cost per skill. Speed work came from a post about cutting computation (proof by running, not by argument).
 - Evals: `--runs k` repeats each scenario and arm (a run is clean when every check passes, so k/k is pass^k);
   cost per run read from `claude -p --output-format json`; `--budget-usd` stops new runs at a cap; `--estimate`
-  prints the run count and expected cost before spending anything. 19 scenarios (+2 below).
+  prints the run count and expected cost before spending anything.
 - BUILD §8: one simplify pass before REVIEW (dead code, one-value flags, one-user abstractions, existence-only
   tests; acceptance tests stay), `SIMPLIFY removed= files=` line. Eval `simplify-before-review`.
 - Speed and cost work: `riffai-dev-build/references/perf.md` (measure, cut work before speeding up, old-vs-new test
@@ -14,6 +14,10 @@ context cost per skill. Speed work came from a post about cutting computation (p
 - `scripts/skill_cost.py` (and a test): frontmatter keys from the Agent Skills standard only, description ≤ 1,536
   chars, body ≤ 5,000 tokens because only that much of a skill survives compaction. Today: largest body ~2,150
   tokens, all descriptions ~620 tokens per turn, so nothing needed trimming.
+- SPEC §2b Design options, from the owner after the Mining map round (16 Dec): visible work gets 3–4 real-image
+  options (public base data only; synthetic parts bannered MOCK-UP), a comparison and one pick, then full-screen
+  desktop and 375 px mock-ups, before the spec. The spec gate and the spec analyst require the pick and image
+  paths; S tweaks need one before/after image. Eval `ui-design-options-first` (20 scenarios).
 - First real run (Haiku, 1 run each, 0.04 USD): simplify 2/4, perf 4/5. Read from the transcripts:
   - simplify: removed the dead helper, but ran the review instead of the hand-off and kept the existence-only test
     ("it is a new file"). §8 now says hand-off starts there and to delete such tests without asking; REVIEW starts

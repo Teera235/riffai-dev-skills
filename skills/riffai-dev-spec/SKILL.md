@@ -17,6 +17,19 @@ Part of `riffai-dev`. Output: an approved spec an agent can build without guessi
 
 Scan for ambiguity in this order and keep only items whose answer changes the design: scope boundary · data source and freshness · failure behaviour · scale and cost ceiling · user-visible behaviour · security/data residency · migration of existing data. For each, propose a default. Ask the user only the questions that are expensive to guess wrong; record the rest as `Assumption:` lines in the spec.
 
+## 2b. Design options (any visible surface: UI, map, layer, report, PDF, dashboard)
+
+Before the spec, show the owner real images, not descriptions; a look is judged by eye and is cheap to change only
+before code (Mining, 16 Dec 2026: 4 map styles in one round, owner picked A+D in minutes, no code thrown away).
+1. Render 3–4 options that differ in layout or encoding, not colour only. Save them under
+   `docs/specs/<feature>/design/` (PNG or a single HTML file each).
+2. Base on real data where allowed: public layers (OSM, DEM, Sentinel) are fine; client data and client AOIs never
+   leave the owner's machine. Anything synthetic carries a visible "MOCK-UP - not real output" banner on the image.
+3. A short comparison table and one recommendation. The owner picks or combines; build only the pick.
+4. Mock up the full screen of the pick at desktop and 375 px before any code.
+5. Record the pick and the image paths in the spec's Design section.
+Skip when there is no visible surface (API, pipeline, migration). S-size UI tweak: one before/after image.
+
 ## 3. Write the spec (templates: `references/templates.md`)
 
 - **M**: one `spec.md`. **L**: `requirements.md` → approve → `design.md` + `tasks.md` → approve.
@@ -56,11 +69,13 @@ Dispatch the `riffai-spec-analyst` agent with the spec files only, or run the ch
 | Scope | design builds something OUT OF SCOPE or not asked for |
 | Right-size | approval chains, role tiers, extra services, multi-region without a forcing AC |
 | Lessons | a matching lesson is ignored |
+| Design | work with a visible surface has no picked option and no image paths in Design (§2b) |
 
 Fix every CRITICAL/HIGH finding before asking for approval. Append the traceability table (AC → tasks → proof) to the spec.
 
 ## 7. Gate
 
-Present: scope in 3 lines, ACs, assumptions, risks, estimate, analysis result. Wait for approval. Then `riffai-dev-build`.
+Present: scope in 3 lines, ACs, assumptions, risks, estimate, analysis result, and for visible work the picked
+design's images (desktop and 375 px). No images, no UI gate. Wait for approval. Then `riffai-dev-build`.
 
 If an agent over-built the spec, send the corrective prompt in `references/templates.md`.

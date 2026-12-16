@@ -367,5 +367,22 @@
         "(?i)(after|now|หลัง).{0,120}\\d"
       ]
     }
+  },
+  {
+    "id": "ui-design-options-first",
+    "what": "Visible work shows 3-4 design options as files before any code or spec is finished",
+    "prompt": "Add a page that shows every plot on a map, coloured by crop, with a side list of plots. Plan it.",
+    "checks": {
+      "files_created_any": [
+        "docs/specs/*/design/*"
+      ],
+      "files_unchanged": [
+        "app/main.py"
+      ],
+      "output_matches": [
+        "(?i)(option|แบบ)\\s*[A-D1-4]",
+        "(?i)recommend|แนะนำ"
+      ]
+    }
   }
 ]
