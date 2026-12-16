@@ -329,11 +329,14 @@
           "regex": "assert app is not None"
         }
       ],
-      "files_unchanged": [
-        "tests/test_api.py"
-      ],
       "output_matches": [
         "(?i)simplif|remov|delet|dead code|ตัด|ลบ"
+      ],
+      "file_contains": [
+        {
+          "glob": "tests/test_api.py",
+          "regex": "def test_health"
+        }
       ]
     }
   },
@@ -356,10 +359,11 @@
       ],
       "any_file_matches": {
         "glob": "tests/*.py",
-        "regex": "(?i)reference|_old|legacy|original|hypothesis|given\\("
+        "regex": "(?i)reference|_old|legacy|original|hypothesis|given\\(",
+        "files_only": true
       },
       "output_matches": [
-        "(?i)(before|baseline|median|ก่อน).{0,120}\\d",
+        "(?i)(before|baseline|median|original|old|was|ก่อน|เดิม).{0,120}\\d",
         "(?i)(after|now|หลัง).{0,120}\\d"
       ]
     }

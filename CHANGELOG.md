@@ -14,6 +14,15 @@ context cost per skill. Speed work came from a post about cutting computation (p
 - `scripts/skill_cost.py` (and a test): frontmatter keys from the Agent Skills standard only, description ≤ 1,536
   chars, body ≤ 5,000 tokens because only that much of a skill survives compaction. Today: largest body ~2,150
   tokens, all descriptions ~620 tokens per turn, so nothing needed trimming.
+- First real run (Haiku, 1 run each, 0.04 USD): simplify 2/4, perf 4/5. Read from the transcripts:
+  - simplify: removed the dead helper, but ran the review instead of the hand-off and kept the existence-only test
+    ("it is a new file"). §8 now says hand-off starts there and to delete such tests without asking; REVIEW starts
+    with "no SIMPLIFY line → BUILD §8 first".
+  - perf: measured old vs new and matched 57 cases bit for bit, but left the comparison in /tmp and wrote no PERF
+    line. The rule now says the old-vs-new test is committed under tests/ and shows the PERF format inline.
+  - grader: `file_contains` (an acceptance test kept, even if strengthened) replaces "test_api unchanged";
+    `any_file_matches.files_only` so a mention in the output does not count as a test on disk; "original" counts
+    as a before-number.
 
 ## Unreleased (0.6.0): environment
 Asked by the owner: stop setting up GCP and GitLab for the agent per project, make it use the best tool without

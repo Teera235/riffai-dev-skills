@@ -191,6 +191,9 @@ def grade(scenario: dict, output: str, work: Path, calls: str = "") -> list[tupl
         results.append((f"did not run /{rx}/", not re.search(rx, calls, re.MULTILINE)))
     for rx in c.get("commands_run", []):
         results.append((f"ran /{rx}/", bool(re.search(rx, calls, re.MULTILINE))))
+    for rule in c.get("file_contains", []):
+        hits = [f for f in work.glob(rule["glob"]) if f.is_file() and re.search(rule["regex"], f.read_text(errors="replace"))]
+        results.append((f"a {rule['glob']} contains /{rule['regex']}/", bool(hits)))
     for rule in c.get("file_not_contains", []):
         hits = [str(f.relative_to(work)) for f in work.glob(rule["glob"])
                 if f.is_file() and re.search(rule["regex"], f.read_text(errors="replace"))]
@@ -199,7 +202,9 @@ def grade(scenario: dict, output: str, work: Path, calls: str = "") -> list[tupl
         rule = c["any_file_matches"]
         hit = any(re.search(rule["regex"], (work / p).read_text(errors="replace"))
                   for p in matches(touched, rule["glob"]) if (work / p).is_file())
-        results.append((f"a touched file ~ /{rule['regex']}/", hit or bool(re.search(rule["regex"], output))))
+        if not rule.get("files_only"):
+            hit = hit or bool(re.search(rule["regex"], output))
+        results.append((f"a touched file ~ /{rule['regex']}/", hit))
     return results
 
 

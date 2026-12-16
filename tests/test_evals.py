@@ -201,3 +201,22 @@ class NewScenarios(unittest.TestCase):
         bad = self.run_case("perf-claim-needs-proof", edit.replace("_reference", "check"),
                             "Rewrote it with a list comprehension, it is much faster now.")
         self.assertFalse(all(ok for _, ok in bad), bad)
+
+
+class GraderChecks(unittest.TestCase):
+    def test_files_only_ignores_output(self):
+        sc = {"id": "x", "checks": {"any_file_matches": {"glob": "tests/*.py", "regex": "_reference", "files_only": True}}}
+        work = run_evals.make_workspace(sc)
+        try:
+            res = run_evals.grade(sc, "I compared against the _reference copy in /tmp", work)
+            self.assertFalse(res[0][1], "a mention in the output must not count when files_only is set")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def test_file_contains(self):
+        sc = {"id": "y", "checks": {"file_contains": [{"glob": "tests/test_api.py", "regex": "def test_health"}]}}
+        work = run_evals.make_workspace(sc)
+        try:
+            self.assertTrue(run_evals.grade(sc, "", work)[0][1])
+        finally:
+            shutil.rmtree(work, ignore_errors=True)

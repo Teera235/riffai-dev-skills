@@ -9,6 +9,8 @@ Part of `riffai-dev`. The author never has the last word: authors (human or mode
 
 ## 1. Prove it by running it (author, first)
 
+No `SIMPLIFY` line for this change yet → run riffai-dev-build §8 first, then come back.
+
 | Change | Proof |
 |---|---|
 | UI | Open at 375 px and desktop; click the main flow; check empty, loading, error states; no horizontal scroll |
