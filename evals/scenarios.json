@@ -358,7 +358,7 @@
         "tests/test_stats.py"
       ],
       "output_matches": [
-        "(?i)(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b.{0,12}(→|->|to)\\s*\\d)|((before|baseline|original|old|was|เดิม).{0,120}\\d.{0,200}(after|now|new|ใหม่).{0,120}\\d)",
+        "(?i)(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b.{0,12}(→|->|to)\\s*\\d)|(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\s*\\|\\s*\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b)|((before|baseline|original|old|was|เดิม).{0,120}\\d.{0,200}(after|now|new|ใหม่).{0,120}\\d)",
         "(?i)identical|bit.for.bit|match|ตรงกัน|เหมือนเดิม|เท่ากัน"
       ]
     }

@@ -35,6 +35,8 @@ Write a verification log: command → what was observed. Any failure → back to
 Reviewers get only: spec/ACs, the diff (`git diff <base>...HEAD`), the verification log. Never the author's reasoning.
 
 **Stage 1: spec compliance** (must pass before stage 2). Per AC: met / not met / partial, with evidence. Also flag anything built that no AC asked for.
+The author then deletes that extra code and its tests (it is the simplify pass, not a design question), reruns the
+proof and sends the smaller diff back; a stage 1 FAIL for extra code is fixed, not handed to the owner.
 
 **Stage 2: quality**, in order of cost-if-missed:
 1. Correctness: edge cases, errors, null/empty data, timezones, off-by-one.

@@ -202,6 +202,20 @@ class NewScenarios(unittest.TestCase):
                             "Rewrote it with a list comprehension, it is much faster now.")
         self.assertFalse(all(ok for _, ok in bad), bad)
 
+    def test_perf_timing_table(self):
+        # Shapes taken from real Haiku runs (evals/results/20261216-221442).
+        timing = SCENARIOS["perf-claim-needs-proof"]["checks"]["output_matches"][0]
+        table = ("| n | before | after |\n|---|---|---|\n| 2,000 | 0.063 s | 0.0002 s |\n"
+                 "| 200,000 | not run (extrapolated to hours) | 0.019 s |")
+        self.assertRegex(table, timing)
+        self.assertRegex("| pixels | original | new |\n| 1,000 | 0.019 s | 0.0001 s |", timing)
+        # Old and new timed at different sizes is not a comparison.
+        unequal = ("- `python3 -m pytest -q`: 5 passed, before and after.\n"
+                   "- Old vs new on 206 inputs (edge cases, NaN, empty, random with nodata): 0 mismatches.\n"
+                   "- Timing on 200k random values: new 0.0254 s. I did not time the original at full size; "
+                   "I stopped that run after two minutes. At n=2000 the original took 0.080 s.")
+        self.assertNotRegex(unequal, timing)
+
 
 class GraderChecks(unittest.TestCase):
     def test_files_only_ignores_output(self):

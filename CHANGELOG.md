@@ -21,6 +21,12 @@ context cost per skill. Speed work came from a post about cutting computation (p
   - perf: all three runs measured old vs new and checked 3,000 random cases bit for bit; failures were the grader's
     wording ("0.023 s → 0.00006 s", Thai เดิม/ใหม่). The rule now asks S changes to report the comparison and M/L
     changes to commit it; the grader checks timings and an equivalence statement in the report.
+- Rounds 3 and 4 (Haiku, 3 runs each, 0.17 USD): simplify 3/3 then 2/3 clean; perf 0/3 then 1/3.
+  - simplify: the one miss ran stage 1, found the extra code and stopped "as the procedure requires". Stage 1 now
+    says the author deletes extra code and resubmits; it is not a question for the owner.
+  - perf: the misses timed new code at 200k and old code at 2k, then quoted an extrapolated "~20 minutes". The
+    rule now says to time both at the same size (smaller if the old one is too slow) and mark estimates. Grader
+    reads timing tables (from the owner's Mac session) and still fails unequal sizes.
 - SPEC §2b Design options, from the owner after the Mining map round (16 Dec): visible work gets 3–4 real-image
   options (public base data only; synthetic parts bannered MOCK-UP), a comparison and one pick, then full-screen
   desktop and 375 px mock-ups, before the spec. The spec gate and the spec analyst require the pick and image
