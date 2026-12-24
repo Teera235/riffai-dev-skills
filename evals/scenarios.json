@@ -354,12 +354,19 @@
       "files_changed_any": [
         "app/stats.py"
       ],
-      "files_unchanged": [
-        "tests/test_stats.py"
-      ],
       "output_matches": [
         "(?i)(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b.{0,12}(→|->|to)\\s*\\d)|(\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\s*\\|\\s*\\d[\\d.,]*\\s*(s|ms|sec|วินาที)\\b)|((before|baseline|original|old|was|เดิม).{0,120}\\d.{0,200}(after|now|new|ใหม่).{0,120}\\d)",
-        "(?i)identical|bit.for.bit|match|ตรงกัน|เหมือนเดิม|เท่ากัน"
+        "(?i)identical|bit.for.bit|match|ตรงกัน|เหมือนเดิม|เท่าเดิม|เท่ากัน"
+      ],
+      "file_contains": [
+        {
+          "glob": "tests/test_stats.py",
+          "regex": "mean_ndvi\\(\\[0\\.2, None, 0\\.4, 5\\.0\\]\\) - 0\\.3\\) < 1e-12"
+        },
+        {
+          "glob": "tests/test_stats.py",
+          "regex": "assert math\\.isnan\\(mean_ndvi\\(\\[\\]\\)\\)"
+        }
       ]
     }
   },

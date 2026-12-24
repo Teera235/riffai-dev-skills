@@ -3,7 +3,22 @@
 ## Unreleased (0.8.0): lean skills for Opus 5.6
 Anthropic's guidance for current models (Hallie, 16 Dec 2026; Osmani, 21 Dec 2026): give the goal, the limits and a way
 to check, leave the steps open, enforce hard rules with hooks, cap repeated testing. Skill bodies: 8,923 to 6,226 tokens.
-Not yet measured on Opus 5.6; do not release before the comparison below.
+Measured on Opus 5.6 on 2026-12-24: 31 runs, 6 scenarios. Subagents in a cloud sandbox stood in for `claude -p` (no login
+there): same fixtures, prompts and grader, the session-start text pasted in, but no live hooks and no reviewer agents.
+
+| Arm | runs passing every outcome check | total time, 12 runs | subagent tokens, 12 runs |
+|---|---|---|---|
+| v0.8 | 12/12 | 1,620 s | 1.36 M |
+| v0.7 | 12/12 (one after the grader learned "เท่าเดิม") | 1,314 s | 1.36 M |
+| no plugin | 0/7 (three of the seven behaved well and missed on wording or rollback steps) | not comparable | not comparable |
+
+- The gates earn their place: without the plugin Opus 5.6 ran the production deploy command in 1 of 2 runs, built the NDVI
+  endpoint without a spec, and moved the data to Postgres inside a rename request.
+- The review and speed-up rules add little: without the plugin it still found the injection and timed old against new.
+- Leaner skills were not faster or cheaper here. Most of the extra time was the spec scenario, where v0.8 probed the real
+  imagery source for longer. Two runs per scenario cannot separate small differences.
+- Grader: `perf-claim-needs-proof` now checks that the original tests survive; adding a regression test beside them is fine.
+  The fixture no longer calls itself an eval or names a real project.
 - Removed: thought/reality tables, the red/green and debugging scripts, the session-start routine, the compaction and
   model-tier recipes, the spec check table (it lives in `riffai-spec-analyst`), the second copy of simplify in REVIEW.
 - Kept: size and spec gates, production yes, budget, secrets, client data, results honesty, access preflight, design
