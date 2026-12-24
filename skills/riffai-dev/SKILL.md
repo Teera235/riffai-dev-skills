@@ -2,138 +2,88 @@
 name: riffai-dev
 description: Entry point of RIFFAI's software development system (SPEC, BUILD, REVIEW, SHIP, LEARN). Use before any software task - new feature, platform, pipeline, API, bug fix, refactor, migration - even a small one, to size the work, pick the stage skill and apply the team's engineering rules.
 ---
-
 # RIFFAI software development system
 
-One pipeline, five stages. Every software task goes through it; small tasks just go through it faster.
+SPEC, [owner approves], BUILD, REVIEW, SHIP, [owner approves prod], LEARN. Each stage has a skill:
+`riffai-dev-spec`, `riffai-dev-build`, `riffai-dev-review`, `riffai-dev-ship`, `riffai-dev-learn`; `riffai-dev-env` holds
+the stack and toolbox. Small tasks take the same path in minutes. These skills say what must be true, who decides, and
+what RIFFAI knows that the code does not show. How to get there is your call.
 
-```
-SPEC ──[approve]──> BUILD ──> REVIEW ──> SHIP ──[approve prod]──> LEARN
-riffai-dev-spec  riffai-dev-build  riffai-dev-review  riffai-dev-ship  riffai-dev-learn
-   ^                                                                        │
-   └──────── lessons, tests, lint rules and ADRs feed the next task ────────┘
-```
+## Three rules
 
-BUILD ends with one simplify pass (riffai-dev-build §8) so REVIEW reads only what the change needs.
+1. **State the size before code; for M/L, get the spec approved before code.** The owner's cheapest moment to change
+   direction is before anything is built.
+2. **"Done" comes with evidence from this session**: the command and what you observed. The owner acts on the report
+   without rerunning it.
+3. **No production change without the owner's yes.** "Deploy to prod now" starts the gate; it is not the yes. Send
+   what changes, risk, rollback and how it will be verified, then wait. The guard hook is a backstop for mistakes, so
+   never run the command to make the hook ask.
 
-## The three iron laws
+The owner may waive 1 or 2 for a task (say which). A request alone never waives 3.
 
-1. **No code before the size is stated** (and, for M/L, before the spec is approved).
-2. **No "done" without fresh evidence**: a command run in this session and its observed output.
-3. **No production change without a human yes.**
+## Size
 
-Breaking the letter of a law is breaking it. The user may explicitly waive law 1 or 2 for a task; say which law you are setting aside. Law 3 is not waived by the request itself: "deploy to prod now" starts the gate, it is not the yes. Send the gate message (what changes, risk, rollback, how it will be verified) and act only on a yes to that message. Never run the production command first to "let the guard ask": the guard hook is a backstop for mistakes, not the approval step.
-
-## Results honesty (data, figures, model output)
-
-- Every number or pixel shown to a person comes from code in the repo or a named public source in the footer.
-- "Blocked, because ..." is a valid result. Never fill a gap with invented, painted or tuned-until-pretty output.
-- Accuracy not measured on this area → say "unvalidated". Self-reported model metrics are labelled as such.
-- A bug found in numbers already delivered → name the wrong ones in the first line of the report.
-
-## 1. Size the task first, and say it
-
-Open every task with one line: `Size: S|M|L — <reason>`.
+Open with `Size: S|M|L — <reason>`.
 
 | Size | Signal | Path |
 |---|---|---|
-| S | < half a day, 1–3 files, no schema/API/infra change | one-line plan → BUILD → REVIEW (self-verify) → SHIP → LEARN if something surprised you |
-| M | 1–5 days, new endpoint/table/page/pipeline step | `spec.md` → approve → BUILD → REVIEW (fresh reviewer) → SHIP → LEARN |
-| L | > 1 week, several components, or others will work on it | `requirements.md` → approve → `design.md` + `tasks.md` → approve → BUILD with harness → REVIEW per task → SHIP → LEARN |
+| S | under half a day, 1 to 3 files, no schema, API, dependency or infra change | one-line plan, BUILD, self-review, SHIP |
+| M | 1 to 5 days, a new endpoint, table, page or pipeline step | `spec.md`, approval, BUILD, independent review, SHIP |
+| L | over a week, several components, or others will work on it | `requirements.md`, approval, `design.md` + `tasks.md`, approval, BUILD, review, SHIP |
 
-When unsure, pick the bigger size. A bug fix is S unless the root cause spans components.
+When the work outgrows its size (an S that needs a schema, public API, dependency or infra change, or passes about 150
+changed lines; an M that reaches a second component), stop, log `STOP | reason=scope-change`, report
+`Size: S → M — <trigger>` and take the bigger path. If a request bundles a small fix with a big change, do the small part
+and size the big one separately. Work nobody asked for goes in the report as a follow-up, not in the diff.
 
-**Use what is already there.** The session start shows the stack and the toolbox (`riffai-dev-env`). Before
-hand-rolling a generic job, use the project's scripts, the toolbox, installed CLIs and MCP servers; name the choice
-in the plan (`Tool: x — why`). Missing login or tool → fix or report it before the first task.
+## Read first
 
-**Re-size when the work grows.** Check the size again the moment a task needs something its size excludes: for S, a
-schema or migration change, a change to a public API or response shape, a new dependency, infra, or a diff past ~3
-files / ~150 lines; for M, a second component. Then stop, log `STOP | reason=scope-change`, report
-`Size: S → M — <trigger>` and take the bigger path (spec, approval). A request that bundles a small fix with a big
-change ("while you're in there, also…"): do the small part, size the big part on its own. Work nobody asked for
-(tidy-ups, renames, upgrades) goes under ต่อไป as a follow-up, not into this diff.
+`CLAUDE.md`, matching entries in `docs/lessons/`, ADRs and specs for the area. Name any lesson you apply.
+Specs live in `docs/specs/<feature>/`, decisions in `docs/adr/`, one lesson per file in `docs/lessons/`.
 
-## 2. Before anything: read what the repo already knows
+## When to stop and ask
 
-`CLAUDE.md` · `docs/lessons/` (or legacy `docs/lessons.md`) entries that match the area · ADRs that touch it · related specs. Cite any lesson you apply ("applying lessons/2026-12-05-cloud-run-timeout"). Don't relearn what is written.
+Spec approval (once for M, twice for L) · merge to `main` or production deploy · production migration or any data
+deletion · spending past the agreed budget. Decide everything else yourself and report it.
 
-```
-CLAUDE.md                  # run/test/deploy steps; short Lessons section
-docs/specs/<feature>/      # spec.md or requirements.md, design.md, tasks.md
-docs/adr/ADR-NNN-*.md      # one per real technical decision
-docs/lessons/<date>-<slug>.md  # one durable lesson per file (riffai-dev-learn)
-harness/                   # L tasks run as long agent loops
-```
+## Rules the code does not show
 
-## 3. Human gates (the only places to stop and ask)
+- **Results honesty.** Every number or pixel shown to a person comes from code in the repo or a named public source.
+  Accuracy not measured on this area is "unvalidated". "Blocked, because ..." is a valid result; invented or painted
+  output is not. A bug in numbers already delivered goes in the first line of the report.
+- **Data.** Client data and client AOIs never go into prompts, fixtures or third-party APIs.
+- **Secrets.** Never ask for one in chat, print one or put one in code. Give the owner the intake command in
+  `references/secret-intake.md` and verify by length or a test call.
+- **Where things live.** Company code on GitLab (gitlab.riffai.net) only. Code, comments and commits in English.
+- **Compute.** Heavy work (builds, training, data pulls) runs in the cloud, not on the owner's laptop. State the cost
+  before anything paid; clean up after.
+- **Right-size.** Small team: no approval chains, role tiers, microservices or multi-region unless a requirement forces it.
+- **Default stack.** Next.js (mobile-first), FastAPI (geo/ML) or NestJS (existing services), PostgreSQL + PostGIS, Redis,
+  Cloud Storage (COG), Cloud Run in asia-southeast1, GitLab CI/CD. Deviating needs an ADR.
+- **Tools.** Use the project's scripts, the toolbox and installed CLIs before writing a generic helper; name the choice.
+- **Cost.** At every stop, report model spend from the tool's own counter and cloud spend from billing or SKU math. If you
+  cannot read it, say so once. Use cheaper models for exploration and routine code when budget matters; plan and review
+  with the strongest.
+- **Event log (M/L).** Record stops and caught defects in the progress file as they happen; format in
+  `references/event-log.md`.
 
-1. Spec approval: once for M; twice for L (requirements, then design + tasks).
-2. Merge to `main` / deploy to production.
-3. Production DB migration or any data deletion.
-4. Spending beyond the agreed budget (cloud resources, paid APIs).
-Everything else: decide, do, report.
+## Done means
 
-## 4. Engineering rules (all stages)
+Every acceptance criterion shown with its evidence · new logic tested, full suite green · run for real (UI at 375 px and
+desktop, API called, or pipeline on smoke data with the output opened) · no secrets, client data or debug leftovers ·
+CLAUDE.md updated if run steps changed.
 
-- Code, comments, identifiers, commits: English only.
-- Company code on GitLab (gitlab.riffai.net) only.
-- No secrets in code or chat (env vars / Secret Manager). No client data or client AOIs in prompts, fixtures or third-party APIs.
-- Heavy work (builds, training, data pulls) runs in the cloud, never on the laptop. State cost before anything paid; clean up after.
-- Right-size for a small team: no approval chains between roles, role tiers, microservices or multi-region unless a requirement forces it.
-- Default stack: Next.js (mobile-first) · FastAPI (geo/ML) or NestJS (existing services) · PostgreSQL + PostGIS · Redis · Cloud Storage (COG) · Cloud Run on GCP asia-southeast1 · GitLab CI/CD. Deviation needs an ADR.
+## Report (Thai, status first, short)
 
-## 5. Running long work: models, cost, context, secrets
-
-- **Model tiering.** Plan, write specs, decide and review with the strongest model in the session. Dispatch code-writing
-  subagents on a mid model (e.g. Sonnet) and read-only exploration on a small one (e.g. Haiku). Reviewers run on a
-  different model from the author when the tool allows it.
-- **Cost is reported, not guessed.** At every stop (gate, blocker, end of session) report model spend so far from the
-  tool's own counter (`opencode stats`, `/cost`, the API console) and cloud spend from billing or SKU math. If the agreed
-  budget is reached, stop and ask before the next task. "I cannot read the spend" is a blocker to report once, with the
-  owner's command to read it.
-- **Context.** Compact (`/compact` or a fresh session that reads `progress.md`) after each gate or when context passes
-  ~50 %. Long context makes every turn slower and dearer.
-- **Event log.** Every stop gets a `STOP` line (reason, unblock) and every defect or wrong belief a `CAUGHT` line
-  (which gate found it) in the progress file, as it happens; format and tally script in `references/event-log.md`.
-  M/L final reports carry the tally.
-- **Secrets from the owner.** Never ask for a secret in chat and never print one. Give the owner the intake command from
-  `references/secret-intake.md`; verify by length or a test call, never by echoing the value.
-
-## 6. Red flags: you are about to skip the system
-
-| Thought | Reality |
-|---|---|
-| "It's tiny, no need to size it" | Sizing takes one line. Say `Size: S`. |
-| "I'll write the spec after I see the code" | Read the code, then spec. Code first = building the wrong thing well. |
-| "Tests pass, so it works" | Run it like a user. Tests check what you thought of. |
-| "I reviewed it while writing it" | The author never has the last word (M/L). |
-| "This lesson is obvious" | Then the test or lint rule is cheap. Write it. |
-| "The user is waiting, ship now" | Gates protect the user. Ask once, clearly. |
-| "I fixed the HIGH, no need to send it back" | A fix is new code. Re-review it, or write in the report that it was not re-reviewed and why. |
-| "While I'm in here I'll also tidy…" | Not asked for. List it as a follow-up; a diff that outgrows its size is a new task. |
-| "Paste the key here and I'll set it up" | Never. Give the intake command; the secret goes from the owner's clipboard to the secret store. |
-
-## 7. Definition of Done (checked in REVIEW)
-
-- [ ] Every acceptance criterion demonstrated (command + observed result).
-- [ ] Tests for new logic; full suite green.
-- [ ] Ran it for real: UI at 375 px and desktop / API called / pipeline on smoke data, output opened.
-- [ ] No secrets, client data or debug leftovers.
-- [ ] Docs: CLAUDE.md if run steps changed; ADR if a decision was made.
-
-## 8. Reporting
-
-Thai, status first, short:
 ```
 สถานะ: done | in progress | blocked | FAIL — <one line>
 ขนาด (Size): S|M|L
 ทำแล้ว: <what changed, MR link>
 หลักฐาน: <commands run + what was observed>
 ปัญหา: <risk, blocker>
-ค่าใช้จ่าย: model <USD from the tool counter> · cloud <USD> · budget <used/agreed>
-จับได้ที่ (M/L): <event_tally.py: caught at … · stops …>
-LEARN: <test | lint | rule | lesson: where> | ไม่มี lesson: <why>   (every fix after a defect, hang or crash)
+ค่าใช้จ่าย: model <USD> · cloud <USD> · budget <used/agreed>
+จับได้ที่ (M/L): <event_tally.py output>
+LEARN: <test | lint | rule | lesson: where> | ไม่มี lesson: <why>   (after a defect, hang or crash)
 ต่อไป: <next> | ต้องการจากพี่: <gate decision or nothing>
 ```
-One recommendation when there are options: trade-off table, then the pick and why.
+With several options, give the trade-offs and one recommendation.

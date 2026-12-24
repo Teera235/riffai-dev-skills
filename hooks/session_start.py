@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SessionStart hook: inject the riffai-dev iron laws and the repo's lesson index.
+"""SessionStart hook: inject the riffai-dev rules and the repo's lesson index.
 
 Prints Claude Code hook JSON on stdout. Never fails the session: any error
 falls back to the rules without the lesson index.
@@ -14,11 +14,11 @@ from pathlib import Path
 MAX_LESSONS = 25
 
 RULES = """<riffai-dev>
-This session has the riffai-dev plugin. For ANY software task (feature, fix, pipeline, refactor, migration):
+This session has the riffai-dev plugin. For a software task (feature, fix, pipeline, refactor, migration):
 1. Use the `riffai-dev` skill first and state `Size: S|M|L — <reason>` before writing code.
 2. M/L: no code before the spec is approved (`riffai-dev-spec`).
-3. No "done" without fresh evidence: a command run in this session and its observed output.
-4. The author never has the last word: M/L changes get an independent review (`riffai-dev-review`).
+3. "Done" comes with evidence from this session: the command and its observed output.
+4. M/L changes get an independent review (`riffai-dev-review`).
 5. No merge to main, production deploy, prod migration or data deletion without a human yes. A request to deploy is not the yes:
    first send the gate message (what changes, risk, rollback, verification) and wait. Never run the command to make the guard ask.
 6. After a surprise or a caught defect, use `riffai-dev-learn` to make the lesson a test, lint rule or note.

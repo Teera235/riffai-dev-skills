@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (0.8.0): lean skills for Opus 5.6
+Anthropic's guidance for current models (Hallie, 16 Dec 2026; Osmani, 21 Dec 2026): give the goal, the limits and a way
+to check, leave the steps open, enforce hard rules with hooks, cap repeated testing. Skill bodies: 8,923 to 6,226 tokens.
+Not yet measured on Opus 5.6; do not release before the comparison below.
+- Removed: thought/reality tables, the red/green and debugging scripts, the session-start routine, the compaction and
+  model-tier recipes, the spec check table (it lives in `riffai-spec-analyst`), the second copy of simplify in REVIEW.
+- Kept: size and spec gates, production yes, budget, secrets, client data, results honesty, access preflight, design
+  options, test counting, geo and pipeline rules, PERF line, independent review. Rules now carry their reason.
+- Changed: tests for the change once and the full suite once at the end (more for migrations, deletion, money, auth);
+  review stops after two rounds and asks the owner; at most five NITs.
+- Kept for now, to be tested: the one-feature-per-context loop in `references/harness.md`.
+- Fixed: a sentence cut in half in BUILD (the proof step). OpenCode lists Opus 5.6 and Sonnet 5.6.
+- Evals: `--compare DIR` runs another checkout as a third arm; results show outcome-clean runs, time and cost per arm.
+  `--estimate` averages only earlier runs of the same model (Haiku runs made an Opus estimate far too low).
+
 ## Unreleased (0.7.0): evals you can trust, simplify, speed work
 What other skill sets added in 2026, checked against ours: repeated eval runs, a simplify step before review,
 context cost per skill. Speed work came from a post about cutting computation (proof by running, not by argument).

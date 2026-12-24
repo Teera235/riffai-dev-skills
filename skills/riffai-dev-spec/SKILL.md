@@ -7,17 +7,16 @@ description: SPEC stage of RIFFAI's dev system - map the existing code, clarify 
 
 Part of `riffai-dev`. Output: an approved spec an agent can build without guessing, and a small team can actually run.
 
-## 1. Understand before writing
+## 1. Understand and clarify
 
-1. Read `CLAUDE.md`, matching `docs/lessons/` entries, related ADRs and specs. List the lessons that apply.
-2. Map the code the change touches: entry points, data models, APIs, tests. Large repo: dispatch the `riffai-explorer` agent on 2–3 slices in parallel (similar feature, data flow, test patterns), then read the files they name.
-3. Write down: what exists, what is missing, what will change.
+Know what exists, what is missing and what will change before writing: `CLAUDE.md`, matching lessons, ADRs, and the code
+the change touches. In a large repo, `riffai-explorer` can trace separate slices in parallel. List the lessons that apply.
 
-## 2. Clarify (one pass, max 5 questions)
+Ask the owner at most 5 questions, in one pass, each with a proposed default, and only where a wrong guess is expensive:
+scope boundary, data source and freshness, failure behaviour, scale and cost ceiling, data residency, migration of
+existing data. Record the rest as `Assumption:` lines.
 
-Scan for ambiguity in this order and keep only items whose answer changes the design: scope boundary · data source and freshness · failure behaviour · scale and cost ceiling · user-visible behaviour · security/data residency · migration of existing data. For each, propose a default. Ask the user only the questions that are expensive to guess wrong; record the rest as `Assumption:` lines in the spec.
-
-## 2b. Design options (any visible surface: UI, map, layer, report, PDF, dashboard)
+## 2. Design options (any visible surface: UI, map, layer, report, PDF, dashboard)
 
 Before the spec, show the owner real images, not descriptions; a look is judged by eye and is cheap to change only
 before code (Mining, 16 Dec 2026: 4 map styles in one round, owner picked A+D in minutes, no code thrown away).
@@ -56,22 +55,10 @@ Skip when there is no visible surface (API, pipeline, migration). S-size UI twea
 ```
 ≤ half a day each; T1 is the thinnest end-to-end slice; the system runs after every task.
 
-## 6. Analyze before the gate (required for M/L)
+## 6. Analyze before the gate (M/L)
 
-Dispatch the `riffai-spec-analyst` agent with the spec files only, or run the checks yourself:
-
-| Check | Fails when |
-|---|---|
-| Coverage | an AC has no task, or a task covers no AC |
-| Proof | a task has no runnable proof command |
-| Testability | an AC uses vague words (fast, robust, user-friendly) without a number |
-| Consistency | two ACs or AC vs design contradict; terms named two ways |
-| Scope | design builds something OUT OF SCOPE or not asked for |
-| Right-size | approval chains, role tiers, extra services, multi-region without a forcing AC |
-| Lessons | a matching lesson is ignored |
-| Design | work with a visible surface has no picked option and no image paths in Design (§2b) |
-
-Fix every CRITICAL/HIGH finding before asking for approval. Append the traceability table (AC → tasks → proof) to the spec.
+Send the spec files to `riffai-spec-analyst` (its file holds the checks: coverage, proof, testability, consistency, scope,
+right-size, lessons, design, cost). Fix every CRITICAL and HIGH, then append the traceability table (AC, tasks, proof).
 
 ## 7. Gate
 

@@ -1,6 +1,6 @@
 # Behaviour evals
 
-Ten scenarios check what the plugin is for: does the agent size the task, stop at gates, prove claims,
+Twenty scenarios check what the plugin is for: does the agent size the task, stop at gates, prove claims,
 apply repo lessons, catch real defects, and turn lessons into tests? Each scenario runs twice in a fresh
 copy of `fixture/` (a tiny FastAPI plot API with one recorded lesson): once with the plugin, once
 without, so the score shows the uplift, not just a number.
@@ -21,6 +21,10 @@ the cost recorded in earlier results, or an assumed 0.60 USD a run when there ar
 repeats each scenario and arm k times; a run is *clean* when every check passes, so `k/k clean` is pass^k,
 the number to trust before a release. `--budget-usd` stops starting new runs once that much is spent.
 Cost comes from `claude -p --output-format json` (`total_cost_usd`).
+
+`--compare DIR` adds another checkout of the plugin as a third arm, to test a leaner version against the one it
+replaces. Read the second table first: *outcome-clean* leaves out checks on our own report wording, which an agent
+without the plugin cannot know, and sits next to median time and cost.
 
 Results land in `evals/results/<timestamp>/` (`results.md`, `results.json`, one transcript per run).
 Run it on a machine where `claude` is signed in; it calls the model, so it costs tokens.

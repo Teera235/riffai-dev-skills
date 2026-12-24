@@ -42,7 +42,7 @@ AI coding agents are fast and confident. On anything bigger than a small fix the
 |---|---|
 | Starts coding before the problem is pinned down | States `Size: S/M/L` first; M/L need an approved spec with EARS acceptance criteria |
 | Builds everything at once, leaves a half-working repo | One task at a time, test first, a commit per task with only that task's files |
-| Grades its own work: "should work" | Iron law: no "done" without fresh evidence; independent reviewer agents |
+| Grades its own work: "should work" | Rule: "done" comes with evidence from this session; independent reviewer agents |
 | Over-builds: approval chains, role tiers, microservices | Right-size checks in the spec and the spec analyst |
 | Pushes to main or deploys to prod on its own | A hook asks a human before pushes to main, MR merges, prod deploys, terraform, destructive SQL |
 | Forgets last week's mistake | Lessons become tests or lint rules; a hook shows the rest at every session start |
@@ -259,7 +259,7 @@ bash install.sh --package  # dist/*.skill files for the Claude app's Skills sett
 
 ## Defaults you may want to change
 
-The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit `skills/riffai-dev/SKILL.md` §4:
+The skills ship with the stack and rules used at RIFFAI (geospatial AI). Edit "Rules the code does not show" in `skills/riffai-dev/SKILL.md`:
 
 - Next.js · FastAPI / NestJS · PostgreSQL + PostGIS · Redis · Cloud Run on GCP · GitLab CI/CD
 - Code and commits in English; no secrets or client data in prompts; heavy jobs in the cloud

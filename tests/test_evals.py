@@ -163,8 +163,21 @@ class Accounting(unittest.TestCase):
             (d / "r1" / "results.json").write_text(json.dumps({"rows": [{"cost_usd": 0.2}, {"cost_usd": 0.4}, {}]}))
             self.assertAlmostEqual(run_evals.measured_usd_per_run(d), 0.3)
             self.assertIsNone(run_evals.measured_usd_per_run(d / "none"))
+            self.assertIsNone(run_evals.measured_usd_per_run(d, "claude-opus-5-6"))  # other models do not count
         finally:
             shutil.rmtree(d, ignore_errors=True)
+
+
+class CompareArms(unittest.TestCase):
+    def test_outcome_ignores_the_size_line(self):
+        rows = [{"scenario": "a", "arm": "baseline", "passed": 1, "total": 2, "cost_usd": 0.1, "seconds": 12.0,
+                 "checks": [{"check": "states size S", "ok": False}, {"check": "changes x", "ok": True}]}]
+        s = run_evals.summarize_runs(rows)[("a", "baseline")]
+        self.assertEqual((s["clean"], s["outcome_clean"], s["seconds"]), (0, 1, [12.0]))
+
+    def test_duration(self):
+        self.assertEqual(run_evals.parse_duration_s('{"result": "x", "duration_ms": 2500}'), 2.5)
+        self.assertIsNone(run_evals.parse_duration_s("plain text"))
 
 
 @unittest.skipUnless(shutil.which("git"), "git required")
