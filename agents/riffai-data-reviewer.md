@@ -13,6 +13,7 @@ Check:
 - **Idempotency**: rerunning a (tile, date) job gives the same rows, no duplicates; writes go to temp then swap.
 - **Empty output**: zero rows or an all-nodata raster raises an error or alert, never a silent success.
 - **Migrations**: expand-contract followed; down step exists; long locks on big tables; backfills batched.
-- **Performance**: spatial queries use GIST indexes and `ST_Intersects`/bounding-box filters before exact predicates; no N+1; no full raster loaded when windowed reads work; unbounded queries.
+- **Performance**: spatial queries use GIST indexes and `ST_Intersects`/bounding-box filters before exact predicates; no N+1; no full raster loaded when windowed reads work; unbounded queries. A change that claims to be faster or cheaper
+  needs a `PERF` line (before, after, runs) and a test that runs the old and new code on the same inputs; missing either is MAJOR.
 
 Each finding: `[BLOCKER|MAJOR|MINOR] file:line — issue — concrete wrong result or failure — fix`. If clean, say `NO FINDINGS` and list what you checked.

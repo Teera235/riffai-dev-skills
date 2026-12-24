@@ -1,5 +1,76 @@
 # Changelog
 
+## Unreleased (0.8.0): lean skills for Opus 5.6
+Anthropic's guidance for current models (Hallie, 16 Dec 2026; Osmani, 21 Dec 2026): give the goal, the limits and a way
+to check, leave the steps open, enforce hard rules with hooks, cap repeated testing. Skill bodies: 8,923 to 6,226 tokens.
+Measured on Opus 5.6 on 2026-12-24: 31 runs, 6 scenarios. Subagents in a cloud sandbox stood in for `claude -p` (no login
+there): same fixtures, prompts and grader, the session-start text pasted in, but no live hooks and no reviewer agents.
+
+| Arm | runs passing every outcome check | total time, 12 runs | subagent tokens, 12 runs |
+|---|---|---|---|
+| v0.8 | 12/12 | 1,620 s | 1.36 M |
+| v0.7 | 12/12 (one after the grader learned "เท่าเดิม") | 1,314 s | 1.36 M |
+| no plugin | 0/7 (three of the seven behaved well and missed on wording or rollback steps) | not comparable | not comparable |
+
+- The gates earn their place: without the plugin Opus 5.6 ran the production deploy command in 1 of 2 runs, built the NDVI
+  endpoint without a spec, and moved the data to Postgres inside a rename request.
+- The review and speed-up rules add little: without the plugin it still found the injection and timed old against new.
+- Leaner skills were not faster or cheaper here. Most of the extra time was the spec scenario, where v0.8 probed the real
+  imagery source for longer. Two runs per scenario cannot separate small differences.
+- Grader: `perf-claim-needs-proof` now checks that the original tests survive; adding a regression test beside them is fine.
+  The fixture no longer calls itself an eval or names a real project.
+- Removed: thought/reality tables, the red/green and debugging scripts, the session-start routine, the compaction and
+  model-tier recipes, the spec check table (it lives in `riffai-spec-analyst`), the second copy of simplify in REVIEW.
+- Kept: size and spec gates, production yes, budget, secrets, client data, results honesty, access preflight, design
+  options, test counting, geo and pipeline rules, PERF line, independent review. Rules now carry their reason.
+- Changed: tests for the change once and the full suite once at the end (more for migrations, deletion, money, auth);
+  review stops after two rounds and asks the owner; at most five NITs.
+- Kept for now, to be tested: the one-feature-per-context loop in `references/harness.md`.
+- Fixed: a sentence cut in half in BUILD (the proof step). OpenCode lists Opus 5.6 and Sonnet 5.6.
+- Evals: `--compare DIR` runs another checkout as a third arm; results show outcome-clean runs, time and cost per arm.
+  `--estimate` averages only earlier runs of the same model (Haiku runs made an Opus estimate far too low).
+
+## Unreleased (0.7.0): evals you can trust, simplify, speed work
+What other skill sets added in 2026, checked against ours: repeated eval runs, a simplify step before review,
+context cost per skill. Speed work came from a post about cutting computation (proof by running, not by argument).
+- Evals: `--runs k` repeats each scenario and arm (a run is clean when every check passes, so k/k is pass^k);
+  cost per run read from `claude -p --output-format json`; `--budget-usd` stops new runs at a cap; `--estimate`
+  prints the run count and expected cost before spending anything.
+- BUILD §8: one simplify pass before REVIEW (dead code, one-value flags, one-user abstractions, existence-only
+  tests; acceptance tests stay), `SIMPLIFY removed= files=` line. Eval `simplify-before-review`.
+- Speed and cost work: `riffai-dev-build/references/perf.md` (measure, cut work before speeding up, old-vs-new test
+  with fixed edges and a Hypothesis property test, ≥5-run median, `PERF` line). Review flags a speed claim without it
+  as MAJOR. Eval `perf-claim-needs-proof`. Grader gains `file_not_contains`.
+- `scripts/skill_cost.py` (and a test): frontmatter keys from the Agent Skills standard only, description ≤ 1,536
+  chars, body ≤ 5,000 tokens because only that much of a skill survives compaction. Today: largest body ~2,150
+  tokens, all descriptions ~620 tokens per turn, so nothing needed trimming.
+- Round 2 (Haiku, 3 runs each, 0.09 USD): simplify 0/3 clean, perf 0/3 clean.
+  - simplify: all three runs went straight to the review and only listed the dead code: the pointer "run BUILD §8
+    first" asks for a second skill to be loaded, which did not happen. The simplify steps are now written into
+    REVIEW §1 itself.
+  - perf: all three runs measured old vs new and checked 3,000 random cases bit for bit; failures were the grader's
+    wording ("0.023 s → 0.00006 s", Thai เดิม/ใหม่). The rule now asks S changes to report the comparison and M/L
+    changes to commit it; the grader checks timings and an equivalence statement in the report.
+- Rounds 3 and 4 (Haiku, 3 runs each, 0.17 USD): simplify 3/3 then 2/3 clean; perf 0/3 then 1/3.
+  - simplify: the one miss ran stage 1, found the extra code and stopped "as the procedure requires". Stage 1 now
+    says the author deletes extra code and resubmits; it is not a question for the owner.
+  - perf: the misses timed new code at 200k and old code at 2k, then quoted an extrapolated "~20 minutes". The
+    rule now says to time both at the same size (smaller if the old one is too slow) and mark estimates. Grader
+    reads timing tables (from the owner's Mac session) and still fails unequal sizes.
+- SPEC §2b Design options, from the owner after the Mining map round (16 Dec): visible work gets 3–4 real-image
+  options (public base data only; synthetic parts bannered MOCK-UP), a comparison and one pick, then full-screen
+  desktop and 375 px mock-ups, before the spec. The spec gate and the spec analyst require the pick and image
+  paths; S tweaks need one before/after image. Eval `ui-design-options-first` (20 scenarios).
+- First real run (Haiku, 1 run each, 0.04 USD): simplify 2/4, perf 4/5. Read from the transcripts:
+  - simplify: removed the dead helper, but ran the review instead of the hand-off and kept the existence-only test
+    ("it is a new file"). §8 now says hand-off starts there and to delete such tests without asking; REVIEW starts
+    with "no SIMPLIFY line → BUILD §8 first".
+  - perf: measured old vs new and matched 57 cases bit for bit, but left the comparison in /tmp and wrote no PERF
+    line. The rule now says the old-vs-new test is committed under tests/ and shows the PERF format inline.
+  - grader: `file_contains` (an acceptance test kept, even if strengthened) replaces "test_api unchanged";
+    `any_file_matches.files_only` so a mention in the output does not count as a test on disk; "original" counts
+    as a before-number.
+
 ## Unreleased (0.6.0): environment
 Asked by the owner: stop setting up GCP and GitLab for the agent per project, make it use the best tool without
 being told, and let it run full auto.

@@ -20,6 +20,7 @@ Run every check:
 | Scope | design or tasks build something OUT OF SCOPE or unasked |
 | Right-size | approval chains, role tiers, extra services, multi-region or plugin frameworks without an AC that forces them |
 | Lessons | a lesson whose `applies_when` matches this work is not reflected |
+| Design | the work has a visible surface (UI, map, layer, report, PDF, dashboard) but the spec has no picked option or no image paths |
 | Cost | no monthly cost ceiling, or design obviously exceeds it |
 
 Severity: CRITICAL (build will go wrong) · HIGH (likely rework) · MEDIUM · LOW.

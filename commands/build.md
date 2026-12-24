@@ -5,4 +5,4 @@ argument-hint: <path to tasks.md or spec, or task id>
 
 Use the `riffai-dev-build` skill for: $ARGUMENTS
 
-Start with the session-start routine (git status, log, tasks, smoke check). Do one task at a time: red, green, prove, commit only that task's files, tick it. Stop and report if the same failure survives three attempts. When all tasks are ticked and the full suite is green, hand off to `/riffai-dev:review`.
+Work through the open tasks, each with its own proof and commit, until all are done or a stop condition is met. Then simplify, run the full suite once, and hand off to `/riffai-dev:review`.

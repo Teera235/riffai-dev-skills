@@ -59,11 +59,3 @@ enforced_by: <test path | lint rule | CLAUDE.md line | none>
 ## 5. Refresh mode ("refresh lessons", monthly, or when a lesson misled someone)
 
 For each lesson in scope: still true against the current code? still needed (now enforced by a test/lint)? duplicated? Then keep, update, merge, or delete. A wrong lesson is worse than none. Report a table: lesson → action → reason.
-
-## Red flags
-
-| Thought | Reality |
-|---|---|
-| "I'll note it in the chat summary" | Chat dies with the session. Write the form. |
-| "Write a long postmortem" | One rule, cheapest form. Postmortems are for incidents. |
-| "Everything we learned today" | One lesson per run, each must pass the bar. |

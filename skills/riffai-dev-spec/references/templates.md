@@ -15,6 +15,11 @@ Owner: <name> | Size: M | Target date: <date> | Cost ceiling: <x/month>
 ## Non-functional
 - Latency / freshness / cost: ...
 
+## Design (visible surface only)
+- Options shown: design/option-a.png ... design/option-d.png (MOCK-UP where synthetic)
+- Picked: <A, or A+D> because <one line>
+- Full screen: design/pick-desktop.png, design/pick-375.png
+
 ## Design notes
 - Data model: ...
 - API: ...
@@ -65,6 +70,7 @@ As a <user>, I want <capability>, so that <outcome>.
 ```markdown
 # <System> — Design
 ## Architecture (diagram + 5 lines)
+## Design (visible surface only): options shown, pick and why, full-screen images (desktop, 375 px)
 ## Components
 | Component | Runtime | Input | Output |
 ## Data model

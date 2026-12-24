@@ -58,11 +58,4 @@ than asked there: `references/autonomy.md`.
 account, a bucket with the project label, the budget alert, and a CLAUDE.md with Toolbox and Access needed filled
 in. It is a dry run; `--apply` runs them after the owner says yes (it creates billable resources).
 
-## Red flags
-
-| Thought | Reality |
-|---|---|
-| "I'll ask the owner for the GCP project again" | It is in the stack file. Read it. |
-| "I'll write a quick HTTP client / parser" | Check the toolbox and the repo first; say which tool you chose. |
-| "Gate denied, I'll try another command" | The gate is the owner's decision. Log the STOP and report. |
-| "I'll store the token in stack.toml so it works next time" | Credentials never go in a file the agent writes. |
+A denied gate is the owner's decision: log the STOP and report, do not look for another command that gets through.
