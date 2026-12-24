@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (0.8.0): lean skills for Opus 5.6
+## 0.8.0 — 2026-12-24: lean skills for Opus 5.6
+First version number since 0.4.0; it includes the 0.5.0, 0.6.0 and 0.7.0 work below.
+
 Anthropic's guidance for current models (Hallie, 16 Dec 2026; Osmani, 21 Dec 2026): give the goal, the limits and a way
 to check, leave the steps open, enforce hard rules with hooks, cap repeated testing. Skill bodies: 8,923 to 6,226 tokens.
 Measured on Opus 5.6 on 2026-12-24: 31 runs, 6 scenarios. Subagents in a cloud sandbox stood in for `claude -p` (no login
@@ -30,7 +32,7 @@ there): same fixtures, prompts and grader, the session-start text pasted in, but
 - Evals: `--compare DIR` runs another checkout as a third arm; results show outcome-clean runs, time and cost per arm.
   `--estimate` averages only earlier runs of the same model (Haiku runs made an Opus estimate far too low).
 
-## Unreleased (0.7.0): evals you can trust, simplify, speed work
+## 0.7.0 (shipped in 0.8.0): evals you can trust, simplify, speed work
 What other skill sets added in 2026, checked against ours: repeated eval runs, a simplify step before review,
 context cost per skill. Speed work came from a post about cutting computation (proof by running, not by argument).
 - Evals: `--runs k` repeats each scenario and arm (a run is clean when every check passes, so k/k is pass^k);
@@ -71,7 +73,7 @@ context cost per skill. Speed work came from a post about cutting computation (p
     `any_file_matches.files_only` so a mention in the output does not count as a test on disk; "original" counts
     as a before-number.
 
-## Unreleased (0.6.0): environment
+## 0.6.0 (shipped in 0.8.0): environment
 Asked by the owner: stop setting up GCP and GitLab for the agent per project, make it use the best tool without
 being told, and let it run full auto.
 - New skill `riffai-dev-env` and commands `/setup`, `/new-project`.
@@ -90,7 +92,7 @@ being told, and let it run full auto.
 - `vm/`: create the agent VM (dry run by default; IAP-only SSH, OS Login, Shielded VM, agent service account),
   first-boot install, shell helpers that read the API key from Secret Manager per launch.
 
-## Unreleased (0.5.0)
+## 0.5.0 (shipped in 0.8.0)
 From feedback on the v0.4 posts: "a test command can exit 0 after running nothing".
 - Checked first: neither the BUILD loop nor `riffai-quality-reviewer` counted tests; both trusted the exit code.
 - New `skills/riffai-dev-build/scripts/count_tests.py`: reads the summary of pytest, unittest, jest, vitest, mocha,

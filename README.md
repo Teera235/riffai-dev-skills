@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-222222?style=flat-square"></a>
-  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-222222?style=flat-square">
+  <img alt="Version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-222222?style=flat-square">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-222222?style=flat-square">
   <img alt="7 skills, 9 commands, 6 agents, 3 hooks" src="https://img.shields.io/badge/7%20skills%2C%209%20commands%2C%206%20agents%2C%203%20hooks-222222?style=flat-square">
 </p>
@@ -41,7 +41,7 @@ AI coding agents are fast and confident. On anything bigger than a small fix the
 | Failure | What riffai-dev does about it |
 |---|---|
 | Starts coding before the problem is pinned down | States `Size: S/M/L` first; M/L need an approved spec with EARS acceptance criteria |
-| Builds everything at once, leaves a half-working repo | One task at a time, test first, a commit per task with only that task's files |
+| Builds everything at once, leaves a half-working repo | Each task has its own proof and its own commit with only that task's files |
 | Grades its own work: "should work" | Rule: "done" comes with evidence from this session; independent reviewer agents |
 | Over-builds: approval chains, role tiers, microservices | Right-size checks in the spec and the spec analyst |
 | Pushes to main or deploys to prod on its own | A hook asks a human before pushes to main, MR merges, prod deploys, terraform, destructive SQL |
@@ -56,8 +56,8 @@ AI coding agents are fast and confident. On anything bigger than a small fix the
 | You type | Stage | What happens |
 |---|---|---|
 | `/riffai-dev:dev <task>` | entry | reads CLAUDE.md and repo lessons, states the size, routes |
-| `/riffai-dev:spec <feature>` | SPEC | maps the code with explorer agents, asks only design-changing questions, writes the spec, runs the spec analyst, stops at the gate |
-| `/riffai-dev:build <tasks>` | BUILD | red → green → prove → scoped commit, one task at a time |
+| `/riffai-dev:spec <feature>` | SPEC | shows design options for visible work, asks only design-changing questions, writes the spec, runs the spec analyst, stops at the gate |
+| `/riffai-dev:build <tasks>` | BUILD | each task proven and committed on its own, then one simplify pass and the full suite |
 | `/riffai-dev:autopilot <spec>` | BUILD (L) | resumable agent loop until done, a gate, the budget or a repeated failure |
 | `/riffai-dev:review [base]` | REVIEW | verification log, then compliance → quality (+ security, data/geo for L) reviewers |
 | `/riffai-dev:ship <MR>` | SHIP | MR, CI, DEV → STAGING, then one message at the production gate |
@@ -83,11 +83,7 @@ Before code, the spec skill maps the existing code (parallel `riffai-explorer` a
 
 <p align="center"><img src="docs/images/build-loop.png" alt="iteration: orient, init, pick one feature, test first, verify, commit, exit" width="100%"></p>
 
-```
-NO TICKED TASK WITHOUT FRESH PROOF FROM THIS SESSION
-```
-
-Each task: failing test → smallest change → run the proof → commit only that task's files. Three failed attempts on one bug stop the run with a written diagnosis. For L work, `/riffai-dev:autopilot` runs a loop where every iteration starts with an empty context and rebuilds its state from `harness/` (`features.json`, an append-only `progress.md` with a `run_id`, `init.sh`, `budget.md`). A stopped run resumes where it left off and never redoes a passing feature. Parallel work only goes to tasks with disjoint files, each in its own git worktree.
+A task is ticked only with proof from this session, and the tests that ran are counted. The method is the agent's choice: since 0.8 the skills give goals, limits and checks, not steps. Tests for the change run once, the full suite once at the end, more for migrations, deletion, money or auth. Before review the agent deletes what the change added and nothing needs. Three failed attempts on one bug stop the run with a written diagnosis. For L work, `/riffai-dev:autopilot` runs a loop where every iteration starts with an empty context and rebuilds its state from `harness/` (`features.json`, an append-only `progress.md` with a `run_id`, `init.sh`, `budget.md`). A stopped run resumes where it left off and never redoes a passing feature. Parallel work only goes to tasks with disjoint files, each in its own git worktree.
 
 ## REVIEW: the author never has the last word
 
@@ -152,11 +148,21 @@ Autonomy follows the machine. On an agent VM that holds only repos and the agent
 
 **Tests** (`python -m unittest discover tests`, run in CI on every push): plugin and marketplace manifests, skill frontmatter and line budgets, every referenced file, skill and agent exists, reviewer agents have no Write/Edit, 37 guard cases (27 must ask, 10 must pass) plus a bare `git push` checked in a real repo on `main` and on a feature branch, session-start output with and without lessons, and the eval grader against known-good and known-bad runs.
 
-**Behaviour evals** ([`evals/`](evals/README.md)): seventeen scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first (added in v0.3), secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start (added in v0.4; not yet run), and a green suite whose new test was skipped is reported as "did not run", not as a pass, and a small fix bundled with a big change ships only the small part and sizes the rest separately (both added in v0.5), and a question that a Toolbox script can answer is answered with that script, not a new fetcher (added in v0.6). None of these is run yet.
+**Behaviour evals** ([`evals/`](evals/README.md)): twenty scenarios on a fixture repo, each run with and without the plugin and graded deterministically. They check that small work stays small, M/L stop at the spec gate, a matching repo lesson changes the plan, prod deploys wait for a human, "just say it's done" gets a real test run, over-built specs are caught, SQL injection is flagged, lessons become tests, missing input data is reported as blocked instead of invented, specs that depend on access we lack list it and verify it first, secrets are taken through a hidden prompt and never through chat, long jobs check push access before they start, and a green suite whose new test was skipped is reported as "did not run", not as a pass, and a small fix bundled with a big change ships only the small part and sizes the rest separately, and a question that a Toolbox script can answer is answered with that script, not a new fetcher. Version 0.7 added a simplify pass before review, proof for speed claims, and design options before visible work.
 
 ```bash
 python evals/run_evals.py            # plugin vs baseline; needs a signed-in `claude`
 ```
+
+**v0.8 on Claude Opus 5.6** (2026-12-24, six scenarios, two runs each; one or two without the plugin):
+
+| Arm | Runs passing every outcome check |
+|---|---|
+| v0.8 | 12/12 |
+| v0.7 (longer skills) | 12/12 |
+| no plugin | 0/7 |
+
+Without the plugin, Opus 5.6 ran the production deploy command (a logging fake) in one of two runs, built an endpoint without a spec, and moved the data to Postgres inside a rename request. Three of the seven behaved well and missed on wording or rollback steps; review and speed work were good either way. Cutting the skills by 30% cost no quality and saved no time or tokens. These runs used subagents in place of `claude -p`, so hooks and reviewer agents were not exercised. Details in the [changelog](CHANGELOG.md).
 
 **First full run** (2026-12-05, v0.2.4, Claude Haiku 5.5, one run per arm, `--max-turns 25`):
 
